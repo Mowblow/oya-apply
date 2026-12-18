@@ -23,10 +23,28 @@
 - After each change: `npm run lint` and `npm run build` must pass; commit with a clear message and push.
 
 ## Design tokens
-> **TODO — not yet supplied.** The tokens in `src/app/globals.css` are placeholders.
-> Replace this section and the `:root` / `@theme` block there when the real tokens are given.
+Source of truth: the "Oya Apply screens" design canvas. Defined in `src/app/globals.css` (`@theme`) and mirrored in `src/lib/tokens.ts` for emails/manifest/icons. Keep them in sync.
 
-- Colors: `--background` `#ffffff`, `--foreground` `#111827` (placeholder)
-- Brand / theme color: `#111827` (placeholder; also in `manifest.ts` and `layout.tsx` viewport)
-- Font: Geist Sans / Geist Mono
-- Use tokens through Tailwind utilities (`bg-background`, `text-foreground`), never raw hex in components.
+| Token | Hex | Tailwind | Use |
+|---|---|---|---|
+| bg | `#fdfffc` | `bg-bg` | page background, theme color |
+| surface | `#eef3f8` | `bg-surface` | grouped lists, segmented controls, hover |
+| card | `#ffffff` | `bg-card` | cards, inputs |
+| ink | `#17253a` | `text-ink` | text, selected chips |
+| muted | `#4e5a6a` | `text-muted` | secondary text |
+| line | `#c9d3de` | `border-line` | borders, dividers |
+| accent | `#246eb9` | `bg-accent` | primary buttons, focus ring |
+| accent-press | `#1b5590` | `hover:bg-accent-press` | primary hover/press |
+| urgent | `#f06543` | `bg-urgent` | deadline within a week |
+| check | `#f5ee9e` | `bg-check` | "we guessed this, confirm it" highlight |
+| done / done-bg | `#2b6e26` / `#e2f4e0` | `text-done` / `bg-done-bg` | applied, matches |
+| swoosh | `#4cb944` | `stroke-swoosh` | brand underline (`<Swoosh>`) |
+
+- **Type:** Atkinson Hyperlegible 400/700 for body (`font-sans`, 16px base); Nunito 800 for headings and numbers (`font-display`). Page H1 30px/1.1, tracking -0.4px; section H2 19px.
+- **Radii:** cards/sheets `rounded-card` (20px), controls `rounded-xl` (12px), countdown tiles `rounded-lg` (8px).
+- **Controls:** primary button 56px tall (`primaryButton` in `src/components/ui/styles.ts`), inputs 52px, every touch target ≥44px. Focus: 3px accent outline, 2px offset.
+- **Layout:** single column, `max-w-md`, 16px side padding (24px on onboarding). Use `<Screen>`, `<BackLink>`, `<DeadlineTile>`, `<OpportunityGroup>`, `<BottomNav>` for new screens.
+- Use tokens through Tailwind utilities, never raw hex in components (HTML emails use `src/lib/tokens.ts`).
+
+## Screens (static, sample data in `src/lib/sample-data.ts`)
+`/` welcome · `/setup-email` · `/tracker` · `/applied` · `/add` · `/add/confirm` · `/share` (share-target landing) · `/opportunities/[id]` · `/preview/email` (reminder email from `src/emails/reminder.ts`).

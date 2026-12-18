@@ -1,25 +1,63 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. PLACEHOLDERS until the real tokens are supplied — see CLAUDE.md.
- * Use them through Tailwind (bg-background, text-foreground, …), never hard-coded hex in components.
+ * Oya Apply design tokens (from the "Oya Apply screens" design).
+ * Use them through Tailwind utilities: bg-bg, bg-surface, bg-card, text-ink, text-muted,
+ * border-line, bg-accent, bg-urgent, bg-check, text-done, bg-done-bg, rounded-card, font-display …
+ * Never hard-code these hex values in components.
  */
-:root {
-  --background: #ffffff;
-  --foreground: #111827;
+@theme {
+  --color-bg: #fdfffc;          /* page background */
+  --color-surface: #eef3f8;     /* grouped sections, segmented controls, hover */
+  --color-card: #ffffff;        /* cards and inputs */
+  --color-ink: #17253a;         /* body text, selected chips */
+  --color-muted: #4e5a6a;       /* secondary text */
+  --color-line: #c9d3de;        /* borders and dividers */
+  --color-accent: #246eb9;      /* primary buttons, links, focus ring */
+  --color-accent-press: #1b5590;/* primary hover/press */
+  --color-urgent: #f06543;      /* deadline within a week */
+  --color-check: #f5ee9e;       /* "we guessed this, please confirm" highlight */
+  --color-done: #2b6e26;        /* applied / matches */
+  --color-done-bg: #e2f4e0;
+  --color-swoosh: #4cb944;      /* brand underline swoosh */
+
+  --radius-card: 20px;          /* cards and sheets; controls use rounded-xl (12px), tiles rounded-lg (8px) */
+
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: var(--font-nunito), Nunito, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  a, button, label[for], summary {
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  }
+  a:active, button:active {
+    transform: translateY(1px);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-check);
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
 }

@@ -1,0 +1,37 @@
+type P = { size?: number; className?: string };
+const base = (size: number) => ({
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+});
+
+export const ChevronLeft = ({ size = 20, className }: P) => (
+  <svg {...base(size)} strokeWidth={2} className={className}><path d="m15 18-6-6 6-6" /></svg>
+);
+export const ListIcon = ({ size = 22, className }: P) => (
+  <svg {...base(size)} strokeWidth={2} className={className}><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+);
+export const PlusIcon = ({ size = 26, className }: P) => (
+  <svg {...base(size)} strokeWidth={2.4} className={className}><path d="M12 5v14M5 12h14" /></svg>
+);
+export const CheckSquare = ({ size = 22, className }: P) => (
+  <svg {...base(size)} strokeWidth={2} className={className}>
+    <path d="M9 11l3 3L22 4" />
+    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+  </svg>
+);
+export const ImageIcon = ({ size = 32, className }: P) => (
+  <svg {...base(size)} strokeWidth={1.8} className={className}>
+    <rect x="3" y="3" width="18" height="18" rx="3" />
+    <circle cx="9" cy="9" r="2" />
+    <path d="m21 15-5-5L5 21" />
+  </svg>
+);
+export const ExternalIcon = ({ size = 18, className }: P) => (
+  <svg {...base(size)} strokeWidth={2} className={className}><path d="M7 17 17 7M8 7h9v9" /></svg>
+);
