@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED = ["/tracker", "/applied", "/add", "/opportunities", "/profile", "/setup-email", "/share"];
+const PROTECTED = ["/tracker", "/applied", "/add", "/opportunities", "/profile", "/setup-email", "/share", "/onboarding", "/stats"];
 
 // Refreshes the Supabase auth session on each request and writes updated cookies.
 export async function updateSession(request: NextRequest) {

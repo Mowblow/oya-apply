@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { OpportunityRow, ProfileRow } from "@/lib/types";
 
 /** Signed-in user's client and profile for server components; redirects to Welcome if signed out. */
-export async function getSession() {
+export async function getSession(opts: { allowNotOnboarded?: boolean } = {}) {
   const db = await createClient();
   const {
     data: { user },
@@ -13,6 +13,7 @@ export async function getSession() {
   if (!user) redirect("/");
   const { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle<ProfileRow>();
   if (!profile) redirect("/?error=profile");
+  if (!profile.onboarded && !opts.allowNotOnboarded) redirect("/onboarding");
   return { db, user, profile };
 }
 

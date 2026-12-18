@@ -99,6 +99,13 @@ export function closingLabel(iso: string, zone: string) {
   return DateTime.fromISO(iso, { zone: "utc" }).setZone(zone).toFormat("ccc d LLL yyyy, h:mma").replace(/AM$|PM$/, (m) => m.toLowerCase());
 }
 
+/** "Sat 16 Jan 2027, 10:00am", or just the day for an all-day event. */
+export function eventLabel(iso: string, zone: string) {
+  const dt = DateTime.fromISO(iso, { zone: "utc" }).setZone(zone);
+  if (dt.hour === 0 && dt.minute === 0) return dt.toFormat("ccc d LLL yyyy");
+  return dt.toFormat("ccc d LLL yyyy, h:mma").replace(/AM$|PM$/, (m) => m.toLowerCase());
+}
+
 /** "Wed 16 Dec, 9am" */
 export function reminderLabel(iso: string, zone: string) {
   const dt = DateTime.fromISO(iso, { zone: "utc" }).setZone(zone);
@@ -109,4 +116,19 @@ export function reminderLabel(iso: string, zone: string) {
 export function zoneLabel(zone: string) {
   const city = zone.split("/").pop()?.replace(/_/g, " ");
   return zone.includes("/") ? `${city} time` : zone;
+}
+
+/** Event start in UTC. No time → midnight (shown as an all-day event). */
+export function buildEventAt(date: string | null | undefined, time: string | null | undefined, zone: string): string | null {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const t = time && /^\d{1,2}:\d{2}$/.test(time) ? time.padStart(5, "0") : "00:00";
+  const dt = DateTime.fromISO(`${date}T${t}`, { zone });
+  return dt.isValid ? dt.toUTC().toISO() : null;
+}
+
+/** Split an event start back into local date/time (time null when it's an all-day event). */
+export function splitEvent(eventAt: string | null, zone: string) {
+  if (!eventAt) return { date: null, time: null };
+  const dt = DateTime.fromISO(eventAt, { zone: "utc" }).setZone(zone);
+  return { date: dt.toISODate(), time: dt.hour === 0 && dt.minute === 0 ? null : dt.toFormat("HH:mm") };
 }

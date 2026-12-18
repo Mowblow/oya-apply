@@ -47,14 +47,19 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/opportunities/
 
   if ("draft" in body) {
     const row = draftToRow(body.draft, timezone);
-    const { error } = await db.from("opportunities").update(row).eq("id", id);
+    // Editing a post we're still reading: the user's version wins, so stop the retry.
+    const wasReading = current.status === "reading";
+    const { error } = await db
+      .from("opportunities")
+      .update(wasReading ? { ...row, status: "saved", read_input: null, read_error: null } : row)
+      .eq("id", id);
     if (error) return errorJson("Couldn’t save your changes.", 500);
     let plan = null;
-    if (row.deadline_at !== current.deadline_at) {
+    if (wasReading || row.deadline_at !== current.deadline_at) {
       // Changing the deadline deletes unsent reminders and writes new ones.
       plan = await rescheduleReminders(db, {
         opportunityId: id, userId: user.id, deadlineAt: row.deadline_at, timezone,
-        active: remindersOn && current.status === "saved",
+        active: remindersOn && (wasReading || current.status === "saved"),
       });
     }
     return json({ ok: true, closingToday: plan?.closingToday ?? false });

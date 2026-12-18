@@ -1,6 +1,6 @@
 // Shared types for opportunities, extraction and eligibility. Safe to import from client code.
 
-export const CATEGORIES = ["scholarship", "internship", "job", "grant", "fellowship", "other"] as const;
+export const CATEGORIES = ["scholarship", "internship", "job", "grant", "fellowship", "event", "other"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -9,12 +9,13 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   job: "Job",
   grant: "Grant",
   fellowship: "Fellowship",
+  event: "Event",
   other: "Other",
 };
 
 export type Confidence = "high" | "low" | "none";
 export type SourceType = "text" | "link" | "screenshot";
-export type Status = "saved" | "applied" | "closed";
+export type Status = "reading" | "saved" | "applied" | "closed";
 
 export const ELIGIBILITY_CATEGORIES = [
   "field_of_study", "level", "nationality", "residence", "age", "gender", "institution", "grade", "other",
@@ -79,6 +80,11 @@ export type OpportunityDraft = {
   sourceType: SourceType;
   rawInput: string;
   missing: string[];
+  /** Events only: when it starts, in deadlineTimezone. */
+  eventDate: string | null;
+  eventTime: string | null;
+  /** extraction_logs row for this read, so the save time can be logged. */
+  logId?: string | null;
 };
 
 /** A row from public.opportunities. */
@@ -104,6 +110,9 @@ export type OpportunityRow = {
   status: Status;
   applied_at: string | null;
   created_at: string;
+  event_starts_at: string | null;
+  needs_review: boolean;
+  read_error: string | null;
 };
 
 export type ProfileRow = {
@@ -121,10 +130,19 @@ export type ProfileRow = {
   graduation_year: number | null;
   unsubscribe_token: string;
   last_reminder_email_on: string | null;
+  first_name: string;
+  onboarded: boolean;
+  theme: "system" | "light" | "dark";
+  is_admin: boolean;
 };
 
 export function firstName(fullName: string | null | undefined) {
   return (fullName ?? "").trim().split(/\s+/)[0] || "there";
+}
+
+/** The name to greet someone by: their first name, else the first word of their full name. */
+export function greetName(p: { first_name?: string | null; full_name?: string | null } | null | undefined) {
+  return p?.first_name?.trim() || firstName(p?.full_name);
 }
 
 /** Overall result is decided in code, never by the model. */

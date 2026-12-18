@@ -131,7 +131,7 @@ export function OpportunityForm({
     return (
       <div className="flex flex-1 flex-col gap-4 bg-bg px-6 pt-12 pb-8">
         <h1 className="font-display text-[30px] leading-[1.1] font-extrabold tracking-[-0.4px]">Saved. It closes today.</h1>
-        <p role="alert" className="rounded-xl bg-urgent p-4 text-[17px] leading-normal text-ink">
+        <p role="alert" className="rounded-xl bg-urgent p-4 text-[17px] leading-normal text-on-fill">
           This one closes today, so there’s no time for reminders. If you want it, apply today.
         </p>
         <Link href={`/opportunities/${savedToday}`} className={`mt-auto ${primaryButton}`}>
@@ -175,7 +175,7 @@ export function OpportunityForm({
         <section aria-labelledby="deadline-h" className={`${card} flex flex-col gap-3`}>
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="deadline-h" className={h2}>
-              Deadline
+              {d.category === "event" ? "Registration deadline" : "Deadline"}
             </h2>
             {left && <span className="font-bold">{left.closed ? "Closed" : `${left.phrase} left`}</span>}
           </div>
@@ -199,7 +199,7 @@ export function OpportunityForm({
             </p>
           )}
           {pretty?.isToday && (
-            <p className="rounded-xl bg-urgent p-3 leading-normal text-ink">
+            <p className="rounded-xl bg-urgent p-3 leading-normal text-on-fill">
               This closes today, so we won’t be able to send reminders.
             </p>
           )}
@@ -242,7 +242,7 @@ export function OpportunityForm({
               <button
                 type="button"
                 onClick={() => setConfirmed(true)}
-                className="h-11 rounded-xl border-[1.5px] border-ink bg-ink font-bold text-white"
+                className="h-11 rounded-xl border-[1.5px] border-ink bg-ink font-bold text-bg"
               >
                 {pretty ? "That’s right" : "There’s no deadline"}
               </button>
@@ -272,6 +272,41 @@ export function OpportunityForm({
             </div>
           )}
         </section>
+
+        {d.category === "event" && (
+          <section aria-labelledby="event-h" className={`${card} flex flex-col gap-3`}>
+            <h2 id="event-h" className={h2}>
+              Event starts
+            </h2>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="edate" className="font-bold">
+                  Date
+                </label>
+                <input
+                  id="edate"
+                  type="date"
+                  value={d.eventDate ?? ""}
+                  onChange={(e) => set("eventDate", e.target.value || null)}
+                  className={field}
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="etime" className="font-bold">
+                  Time
+                </label>
+                <input
+                  id="etime"
+                  type="time"
+                  value={d.eventTime ?? ""}
+                  onChange={(e) => set("eventTime", e.target.value || null)}
+                  className={field}
+                />
+              </div>
+              <p className="col-span-2 text-muted">{zoneLabel(d.deadlineTimezone)}. No time? We add it as an all-day event.</p>
+            </div>
+          </section>
+        )}
 
         {/* Can you apply? */}
         <section aria-labelledby="elig-h" className={`${card} flex flex-col gap-3`}>
@@ -434,7 +469,7 @@ export function OpportunityForm({
                     type="button"
                     onClick={remove}
                     disabled={saving}
-                    className="h-11 rounded-xl border-[1.5px] border-ink bg-ink font-bold text-white"
+                    className="h-11 rounded-xl border-[1.5px] border-ink bg-ink font-bold text-bg"
                   >
                     Delete
                   </button>

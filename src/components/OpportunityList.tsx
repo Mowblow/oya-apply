@@ -6,10 +6,14 @@ import { h2 } from "./ui/styles";
 
 function meta(o: OpportunityRow, zone: string) {
   const type = CATEGORY_LABEL[o.category];
+  if (o.status === "reading") return "Still reading this post…";
   if (o.status === "applied") return `${type}, applied${o.applied_at ? " " + shortDate(o.applied_at, zone) : ""}`;
   if (!o.deadline_at) return `${type}, no deadline found yet`;
   const closed = new Date(o.deadline_at) <= new Date();
-  return `${type}, ${closed ? "closed" : "closes"} ${shortDate(o.deadline_at, zone)}`;
+  // An event with no registration deadline uses its start time as the deadline.
+  if (o.category === "event" && o.event_starts_at === o.deadline_at)
+    return `${type}, ${closed ? "started" : "starts"} ${shortDate(o.deadline_at, zone)}`;
+  return `${type}${o.needs_review ? ", check details" : ""}, ${closed ? "closed" : "closes"} ${shortDate(o.deadline_at, zone)}`;
 }
 
 export function OpportunityGroup({ title, items, timezone }: { title: string; items: OpportunityRow[]; timezone: string }) {
@@ -24,7 +28,7 @@ export function OpportunityGroup({ title, items, timezone }: { title: string; it
               href={`/opportunities/${o.id}`}
               className="flex items-center gap-3 py-3 text-ink no-underline hover:text-accent-press"
             >
-              <DeadlineTile deadlineAt={o.deadline_at} applied={o.status === "applied"} />
+              <DeadlineTile deadlineAt={o.deadline_at} applied={o.status === "applied"} reading={o.status === "reading"} />
               <div className="min-w-0">
                 <div className="leading-[1.3] font-bold">{o.title}</div>
                 <div className="mt-0.5 text-muted">{meta(o, timezone)}</div>

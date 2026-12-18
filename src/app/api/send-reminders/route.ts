@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { retryPendingReads } from "@/lib/read/retry";
 import { sendDueReminders } from "@/lib/reminders/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -14,12 +15,22 @@ function authorized(req: Request) {
 }
 
 // POST /api/send-reminders — called by the external cron. Header: x-cron-secret: <CRON_SECRET>.
+// Sends due reminders, then finishes posts that were saved while Gemini was busy.
 export async function POST(req: Request) {
   if (!authorized(req)) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const db = createAdminClient();
+  const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+  let reminders, reads;
   try {
-    const summary = await sendDueReminders(createAdminClient());
-    return Response.json({ ok: summary.failed === 0, ...summary });
+    reminders = await sendDueReminders(db);
   } catch (e) {
-    return Response.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
+    reminders = { error: errMsg(e) };
   }
+  try {
+    reads = await retryPendingReads(db);
+  } catch (e) {
+    reads = { error: errMsg(e) };
+  }
+  const ok = !("error" in reminders) && reminders.failed === 0 && !("error" in reads);
+  return Response.json({ ok, ...reminders, reads }, { status: "error" in reminders ? 500 : 200 });
 }

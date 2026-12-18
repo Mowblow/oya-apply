@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EligibilityList, OverallResult } from "@/components/opportunity/Eligibility";
@@ -15,11 +16,13 @@ import { overallFrom, type NeedItem, type OpportunityRow } from "@/lib/types";
 export function DetailView({
   opp,
   closing,
+  eventStart,
   nextReminder,
   hasNextReminder,
 }: {
   opp: OpportunityRow;
   closing: string | null;
+  eventStart: string | null;
   nextReminder: string;
   hasNextReminder: boolean;
 }) {
@@ -62,30 +65,75 @@ export function DetailView({
   }
 
   const closed = left?.closed || (opp.deadline_at ? new Date(opp.deadline_at).getTime() <= now : false);
+  const reading = opp.status === "reading";
+  const startsIsDeadline = opp.category === "event" && opp.event_starts_at === opp.deadline_at;
 
   return (
     <div className="flex flex-1 flex-col">
+      {reading && (
+        <div role="status" className="mt-6 rounded-card bg-surface p-4 leading-normal">
+          <p className="font-bold">We’re still reading this post.</p>
+          <p className="mt-1 text-muted">
+            It was busy when you saved it. We’ll fill in the deadline and details within the hour. You can also fill them
+            in yourself with Edit.
+          </p>
+        </div>
+      )}
+      {!reading && opp.needs_review && (
+        <div role="status" className="mt-6 rounded-card bg-check p-4 leading-normal text-on-fill">
+          <p className="font-bold">
+            {opp.read_error ? "We couldn’t read this post." : "We finished reading this after you saved it."}
+          </p>
+          <p className="mt-1">
+            {opp.read_error ? "Add the deadline and details yourself so we can remind you." : "Check the deadline and details are right."}{" "}
+            <Link href={`/opportunities/${opp.id}/edit`} className="font-bold text-on-fill underline">
+              Edit
+            </Link>
+          </p>
+        </div>
+      )}
       {/* Deadline */}
       {applied ? (
-        <div role="status" className="mt-6 rounded-card bg-done-bg p-5">
+        <div role="status" className="mt-6 rounded-card bg-done-bg p-5 text-on-fill">
           <div className="font-display text-[26px] leading-[1.15] font-extrabold">
             You <Swoosh thick>applied.</Swoosh>
           </div>
-          <div className="mt-3 text-done">We’ve stopped the reminders for this one.</div>
+          <div className="mt-3 text-on-done">We’ve stopped the reminders for this one.</div>
         </div>
       ) : (
-        <div className={`mt-6 flex items-center gap-4 rounded-card p-5 ${left?.urgent && !closed ? "bg-urgent" : "bg-surface"}`}>
+        <div className={`mt-6 flex items-center gap-4 rounded-card p-5 ${left?.urgent && !closed ? "bg-urgent text-on-fill" : "bg-surface"}`}>
           <span className="font-display text-6xl leading-none font-extrabold tabular-nums">
             {!left ? "?" : closed ? "0" : left.big}
           </span>
           <div>
             <div className="text-[19px] font-bold">{!left ? "no deadline yet" : closed ? "closed" : left.small}</div>
-            <div className="mt-0.5">{closing ? `${closed ? "Closed" : "Closes"} ${closing}` : "Add the date so we can remind you."}</div>
+            <div className="mt-0.5">
+              {closing
+                ? `${startsIsDeadline ? (closed ? "Started" : "Starts") : closed ? "Closed" : "Closes"} ${closing}`
+                : reading
+                  ? "We’ll add it once we’ve read the post."
+                  : "Add the date so we can remind you."}
+            </div>
           </div>
         </div>
       )}
       {opp.deadline_source_text && !applied && (
         <p className="mt-2 leading-normal text-muted">From the post: “{opp.deadline_source_text}”</p>
+      )}
+
+      {eventStart && (
+        <section className="mt-6">
+          <h2 className={h2}>Event starts</h2>
+          <p className="mt-1 leading-normal">{eventStart}</p>
+          {!startsIsDeadline && closing && <p className="mt-1 leading-normal text-muted">Register by {closing}.</p>}
+          <a
+            href={`/api/opportunities/${opp.id}/calendar`}
+            download
+            className="mt-1 inline-flex min-h-11 items-center font-bold text-ink underline"
+          >
+            Add to calendar
+          </a>
+        </section>
       )}
 
       <section className="mt-6">
@@ -148,14 +196,14 @@ export function DetailView({
             Open the application <ExternalIcon />
           </a>
         )}
-        <button
+        {!reading && <button
           type="button"
           onClick={toggleApplied}
           disabled={busy}
           className="h-14 rounded-xl border-[1.5px] border-done bg-bg text-[17px] font-bold text-done hover:bg-surface"
         >
-          {applied ? "Undo: I haven’t applied yet" : "I’ve applied"}
-        </button>
+          {applied ? "Undo: I haven’t applied yet" : opp.category === "event" ? "I’ve registered" : "I’ve applied"}
+        </button>}
         {!opp.application_url && <p className={`${quietButton} h-auto`}>No application link saved.</p>}
       </div>
     </div>

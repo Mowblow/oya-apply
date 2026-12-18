@@ -5,6 +5,7 @@ import type { OpportunityDraft } from "@/lib/types";
 
 // POST /api/opportunities — save a confirmed opportunity and schedule its reminders.
 export async function POST(req: Request) {
+  const s0 = Date.now();
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const { db, user, profile, timezone } = auth;
@@ -27,5 +28,8 @@ export async function POST(req: Request) {
     timezone,
     active: profile?.reminders_enabled ?? true,
   });
+  if (draft.logId) {
+    await db.from("extraction_logs").update({ save_ms: Date.now() - s0 }).eq("id", draft.logId).eq("user_id", user.id);
+  }
   return json({ id: data.id, closingToday: plan.closingToday, closed: plan.closed, reminders: plan.reminders.length });
 }

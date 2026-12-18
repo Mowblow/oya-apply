@@ -7,14 +7,14 @@ import { ListSkeleton } from "@/components/TabScreenSkeleton";
 import { Screen } from "@/components/ui/Screen";
 import { h1 } from "@/components/ui/styles";
 import { listOpportunities } from "@/lib/data";
-import { firstName } from "@/lib/types";
+import { greetName } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Applied" };
 
 export default function AppliedPage() {
   return (
     <Screen as="div">
-      <main className="flex flex-1 flex-col gap-4 px-4 pt-5 pb-6">
+      <main className="flex flex-1 flex-col gap-4 px-4 pt-5 pb-28">
         <Suspense
           fallback={
             <>
@@ -36,7 +36,7 @@ async function AppliedContent() {
   const sorted = [...opportunities].sort((a, b) => (b.applied_at ?? "").localeCompare(a.applied_at ?? ""));
   return (
     <>
-      <AppHeader initial={firstName(profile.full_name).charAt(0).toUpperCase()} />
+      <AppHeader initial={greetName(profile).charAt(0).toUpperCase()} theme={profile.theme} />
       <div>
         <h1 className={h1}>Applied</h1>
         <p className="mt-1 text-muted">

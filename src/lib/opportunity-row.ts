@@ -1,6 +1,6 @@
 import "server-only";
 
-import { buildDeadlineAt, resolveZone } from "@/lib/dates";
+import { buildDeadlineAt, buildEventAt, resolveZone } from "@/lib/dates";
 import {
   CATEGORIES,
   ELIGIBILITY_CATEGORIES,
@@ -53,9 +53,15 @@ export function draftToRow(d: Partial<OpportunityDraft>, userTimezone: string) {
     ? "none"
     : (["high", "low", "none"] as const).find((c) => c === d.deadlineConfidence) ?? "low";
   const url = s(d.applicationUrl, 2000);
+  const category = CATEGORIES.find((c) => c === d.category) ?? "other";
+  const eventDate = s(d.eventDate, 10);
+  const eventStartsAt =
+    category === "event" && /^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? buildEventAt(eventDate, s(d.eventTime, 5) || null, zone) : null;
   return {
     title: s(d.title, 300) || "Untitled opportunity",
-    category: CATEGORIES.find((c) => c === d.category) ?? "other",
+    category,
+    event_starts_at: eventStartsAt,
+    needs_review: false,
     organisation: s(d.organisation, 300) || null,
     deadline_at: deadlineAt,
     deadline_source_text: s(d.deadlineSourceText, 1000) || null,

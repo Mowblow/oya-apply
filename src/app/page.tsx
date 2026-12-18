@@ -1,7 +1,8 @@
 import { Logo } from "@/components/ui/Logo";
 import { Swoosh } from "@/components/ui/Swoosh";
 import { Screen } from "@/components/ui/Screen";
-import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { Suspense } from "react";
+import { SignInPanel } from "@/components/SignInPanel";
 
 // 1 · Welcome
 export default function WelcomePage() {
@@ -19,7 +20,7 @@ export default function WelcomePage() {
       <section aria-label="Example" className="mt-8 rounded-card bg-surface p-4">
         <h2 className="mb-3 text-base font-bold text-muted">What a saved opportunity looks like</h2>
         <div className="flex items-center gap-3 rounded-xl bg-card p-3">
-          <div className="flex size-[72px] shrink-0 flex-col items-center justify-center rounded-lg bg-urgent text-center text-ink">
+          <div className="flex size-[72px] shrink-0 flex-col items-center justify-center rounded-lg bg-urgent text-center text-on-fill">
             <span className="font-display text-2xl leading-none font-extrabold">2</span>
             <span className="text-base leading-tight font-bold">days left</span>
           </div>
@@ -31,7 +32,9 @@ export default function WelcomePage() {
       </section>
 
       <div className="mt-auto flex flex-col gap-3 pt-8">
-        <GoogleSignInButton />
+        <Suspense fallback={<div className="h-[230px]" aria-busy="true" />}>
+          <SignInPanel appUrl={process.env.APP_URL ?? ""} />
+        </Suspense>
         <p className="mt-1 text-center text-muted">Free to use.</p>
       </div>
     </Screen>

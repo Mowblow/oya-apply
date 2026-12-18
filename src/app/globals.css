@@ -13,18 +13,58 @@
   --color-ink: #17253a;         /* body text, selected chips */
   --color-muted: #4e5a6a;       /* secondary text */
   --color-line: #c9d3de;        /* borders and dividers */
-  --color-accent: #246eb9;      /* primary buttons, links, focus ring */
-  --color-accent-press: #1b5590;/* primary hover/press */
-  --color-urgent: #f06543;      /* deadline within a week */
-  --color-check: #f5ee9e;       /* "we guessed this, please confirm" highlight */
-  --color-done: #2b6e26;        /* applied / matches */
+  --color-accent: #246eb9;      /* ONLY the main button on each screen, focus ring */
+  --color-accent-press: #1b5590;/* main button hover/press */
+  --color-on-accent: #ffffff;   /* text on the main button */
+  --color-urgent: #f06543;      /* ONLY deadlines within 3 days */
+  --color-check: #f5ee9e;       /* ONLY fields the AI guessed */
+  --color-done: #2b6e26;        /* applied / matches, as text on the page */
   --color-done-bg: #e2f4e0;
   --color-swoosh: #4cb944;      /* brand underline swoosh */
+  --color-on-fill: #17253a;     /* text on urgent / check fills: dark in both themes */
+  --color-on-done: #2b6e26;     /* text on done-bg fills: dark green in both themes */
 
   --radius-card: 20px;          /* cards and sheets; controls use rounded-xl (12px), tiles rounded-lg (8px) */
 
   --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", system-ui, sans-serif;
   --font-display: var(--font-nunito), Nunito, system-ui, sans-serif;
+}
+
+/* Dark mode: follows the phone setting; html[data-theme] (Profile switch) overrides it. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+html[data-theme="dark"] {
+  --color-bg: #101823;
+  --color-surface: #1a2533;
+  --color-card: #1f2c3c;
+  --color-ink: #e9eef4;
+  --color-muted: #a9b6c4;
+  --color-line: #2c3a4b;
+  --color-accent: #4d93dc;
+  --color-accent-press: #72a9e4;
+  --color-on-accent: #101823;
+  --color-done: #8fd48a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --color-bg: #101823;
+    --color-surface: #1a2533;
+    --color-card: #1f2c3c;
+    --color-ink: #e9eef4;
+    --color-muted: #a9b6c4;
+    --color-line: #2c3a4b;
+    --color-accent: #4d93dc;
+    --color-accent-press: #72a9e4;
+    --color-on-accent: #101823;
+    --color-done: #8fd48a;
+    color-scheme: dark;
+  }
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
 }
 
 @layer base {

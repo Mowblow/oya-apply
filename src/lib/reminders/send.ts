@@ -6,7 +6,7 @@ import { renderReminderEmail, type ReminderEmailItem } from "@/emails/reminder";
 import { appUrl } from "@/lib/app-url";
 import { closingLabel, timeLeft, zoneLabel } from "@/lib/dates";
 import { sendMail } from "@/lib/mailer";
-import { firstName, type OpportunityRow, type ProfileRow } from "@/lib/types";
+import { greetName, type OpportunityRow, type ProfileRow } from "@/lib/types";
 
 type ReminderRow = {
   id: string;
@@ -59,7 +59,7 @@ export async function buildReminderEmail(db: SupabaseClient, profile: ProfileRow
 
   const unsubscribeUrl = `${base}/api/unsubscribe?token=${profile.unsubscribe_token}`;
   const email = renderReminderEmail({
-    firstName: firstName(profile.full_name),
+    firstName: greetName(profile),
     items,
     unsubscribeUrl,
     settingsUrl: `${base}/profile`,

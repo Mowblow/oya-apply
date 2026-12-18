@@ -25,6 +25,17 @@ export const extractionSchema = {
       },
       required: ["date", "time", "timezone", "sourceText", "confidence", "reason"],
     },
+    eventStart: {
+      type: ["object", "null"],
+      description: "Events only (conference, workshop, webinar, bootcamp, info session): when the event starts. null otherwise.",
+      properties: {
+        date: { ...nullableStr, description: "YYYY-MM-DD" },
+        time: { ...nullableStr, description: "HH:mm 24-hour, only if stated." },
+        timezone: { ...nullableStr, description: "As stated in the input, else null." },
+        sourceText: nullableStr,
+      },
+      required: ["date", "time", "timezone", "sourceText"],
+    },
     opensOn: { ...nullableStr, description: "YYYY-MM-DD the application opens, if stated." },
     otherDates: {
       type: "array",
@@ -67,7 +78,7 @@ export const extractionSchema = {
     missing: { type: "array", items: str },
   },
   required: [
-    "isOpportunity", "title", "category", "organisation", "deadline", "opensOn", "otherDates", "benefits",
+    "isOpportunity", "title", "category", "organisation", "deadline", "eventStart", "opensOn", "otherDates", "benefits",
     "eligibility", "whatYouNeed", "howToApply", "applicationUrl", "missing",
   ],
 } as const;
@@ -85,6 +96,7 @@ export type Extraction = {
     confidence: "high" | "low" | "none";
     reason: string;
   };
+  eventStart: { date: string | null; time: string | null; timezone: string | null; sourceText: string | null } | null;
   opensOn: string | null;
   otherDates: { label: string; date: string | null; sourceText: string }[];
   benefits: string[];
@@ -95,7 +107,7 @@ export type Extraction = {
   missing: string[];
 };
 
-const RULES = `You extract details of a scholarship, internship, job, grant or fellowship from a post a student found (often a WhatsApp message, a web page or screenshots).
+const RULES = `You extract details of a scholarship, internship, job, grant, fellowship or event from a post a student found (often a WhatsApp message, a web page or screenshots).
 
 Rules:
 - Read the WHOLE input before answering.
@@ -111,7 +123,8 @@ Rules:
 - whatYouNeed = what to submit or do. List EVERY document separately (transcript, admission letter, ID, CV, passport photo, recommendation letter, etc.). For an essay, put in details: the topic or question, word limit, format, language and how to submit it. Never summarise requirements away.
 - howToApply = the steps in order, as stated.
 - benefits = what the applicant gets (money, mentorship, training, etc.), one item each.
-- If the input is not an opportunity someone can apply for, set isOpportunity to false.`;
+- Events (conferences, workshops, webinars, bootcamps, summits, info sessions) have category "event". For an event, eventStart is when it starts and deadline is the REGISTRATION deadline (null with confidence "none" if there isn't one). Never use the event date as the deadline.
+- If the input is not an opportunity or event someone can apply or register for, set isOpportunity to false.`;
 
 export type ExtractInput =
   | { kind: "text"; text: string }

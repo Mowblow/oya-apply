@@ -11,6 +11,9 @@
   - `src/lib/supabase/admin.ts` — service-role client (bypasses RLS). Server only.
   - `src/proxy.ts` — refreshes the auth session on every page request (Next 16 renamed `middleware` to `proxy`).
   - All SQL goes in `supabase/schema.sql`, kept re-runnable, pasted into the Supabase SQL editor. Every table has RLS enabled.
+  - Schema changes for an existing project go in `supabase/migrations/NNN_*.sql` as `ALTER`/`create if not exists` only. Fresh projects run `schema.sql` then every migration in order.
+  - Sign-in: Google OAuth or an email magic link (`signInWithOtp`), both land on `/auth/callback` (handles `code` and `token_hash`), which creates the profile and sends new users to `/onboarding`.
+  - `profiles.is_admin` can't be changed by users (trigger `protect_profile_admin`); set it in the SQL editor. It unlocks `/stats` (`admin_stats()` RPC, service role only).
 - **Gemini** via `@google/genai` (`src/lib/gemini.ts`), `GEMINI_API_KEY`. Called **only from server route handlers**.
 - **Email** via Nodemailer + Gmail SMTP (`src/lib/mailer.ts`), `GMAIL_USER` / `GMAIL_APP_PASSWORD`.
 - Every `/api/...` endpoint is a Next.js route handler: `src/app/api/<name>/route.ts`.
@@ -40,19 +43,24 @@ Source of truth: the "Oya Apply screens" design canvas. Defined in `src/app/glob
 | check | `#f5ee9e` | `bg-check` | ONLY fields the AI guessed |
 | done / done-bg | `#2b6e26` / `#e2f4e0` | `text-done` / `bg-done-bg` | applied, matches |
 | swoosh | `#4cb944` | `stroke-swoosh` | brand underline (`<Swoosh>`) |
+| on-accent / on-fill / on-done | | `text-on-accent` / `text-on-fill` / `text-on-done` | text on the blue button / on urgent, check and done-bg fills |
+
+**Dark mode** follows the phone (`prefers-color-scheme`) unless Profile → Appearance picks Light or Dark (`profiles.theme`, mirrored in `localStorage["oya:theme"]`, applied as `html[data-theme]` before paint). Dark values (in `globals.css`): bg `#101823`, surface `#1a2533`, card `#1f2c3c`, ink `#e9eef4`, muted `#a9b6c4`, line `#2c3a4b`, accent `#4d93dc` with dark text (`on-accent` `#101823`). Orange/yellow/green fills keep dark text (`text-on-fill`). Never use `text-white`/`text-black`; use the tokens.
 
 - **Type:** Atkinson Hyperlegible 400/700 for body (`font-sans`, 16px minimum everywhere); Nunito 800 for headings and numbers (`font-display`). Page H1 30px/1.1, tracking -0.4px; section H2 19px.
 - **Radii:** cards/sheets `rounded-card` (20px), controls `rounded-xl` (12px), countdown tiles `rounded-lg` (8px). No gradients, shadows, emoji or small uppercase labels above headings.
 - **Controls:** primary button 56px tall (`primaryButton` in `src/components/ui/styles.ts`), inputs 52px, every touch target ≥44px. Focus: 3px accent outline, 2px offset.
-- **Layout:** single column, `max-w-md`, 16px side padding (24px on onboarding). Use `<Screen>`, `<BackLink>`, `<DeadlineTile>`, `<OpportunityGroup>`, `<BottomNav>` for new screens.
+- **Layout:** pages are full width, `min-h-dvh`, with a centred `max-w-[480px]` column, 16px side padding (24px on onboarding). `<BottomNav>` is `fixed` to the viewport, so tab pages need `pb-28`. Check 360, 390 and 1280px in light and dark; nothing may be clipped (chip rows wrap). Use `<Screen>`, `<BackLink>`, `<DeadlineTile>`, `<OpportunityGroup>`, `<BottomNav>` for new screens.
 - Use tokens through Tailwind utilities, never raw hex in components (HTML emails use `src/lib/tokens.ts`).
 
 ## Screens
-`/` welcome (Google sign-in) · `/setup-email` · `/tracker` · `/applied` · `/add` · `/add/confirm` · `/share` (Android share target) · `/opportunities/[id]` · `/opportunities/[id]/edit` · `/profile` · `/preview/email`.
+`/` welcome (Google or email link) · `/onboarding` (About you) · `/setup-email` · `/tracker` · `/applied` · `/add` · `/add/confirm` · `/share` (Android share target) · `/opportunities/[id]` · `/opportunities/[id]/edit` · `/profile` · `/stats` (admins) · `/preview/email`.
 Signed-out users are sent to `/` by `src/proxy.ts`; signed-in users skip `/` to `/tracker`.
 
 ## Domain rules (keep in code, not in the model)
 - `deadlineAt` is built in UTC with luxon (`src/lib/dates.ts`): no time → 23:59, no timezone → the user's.
 - Eligibility overall (`overallFrom` in `src/lib/types.ts`): any does_not_meet → "You don't qualify"; else any unsure → "Check these"; else "You qualify"; no rules → "No eligibility rules found".
 - Reminder schedule: `src/lib/reminders/schedule.ts` (pure, 09:00 local). Max 5 per opportunity, one email per user per day (`profiles.last_reminder_email_on`).
-- Every Gemini call is logged to `extraction_logs`.
+- Every Gemini call is logged to `extraction_logs`, with `fetch_ms`, `model_ms`, `save_ms`, `total_ms`.
+- Events: category `event`. `deadline_at` is the registration deadline; `event_starts_at` is the start (00:00 = all day). No registration deadline → the deadline is the event start. Detail offers an `.ics` from `/api/opportunities/[id]/calendar`.
+- Reading (`/api/extract`, `src/lib/read/pipeline.ts`): streams NDJSON steps (opening → reading → checking → done). Page fetch 8s timeout, main text only, max 15,000 chars; links normalised and cached in `link_reads` for 14 days (cached reads don't count). 15 reads per user per day. On a Gemini 429/quota error the post is saved with status `reading` and `read_input`; the cron (`/api/send-reminders`) retries it via `src/lib/read/retry.ts`, 3 attempts in all, then saves it with `needs_review`.

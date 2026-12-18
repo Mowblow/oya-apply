@@ -1,15 +1,15 @@
 import { OVERALL_LABEL, type EligibilityItem, type Overall } from "@/lib/types";
 
 const RESULT = {
-  meets: { mark: "✓", label: "You meet this", cls: "bg-done-bg text-done" },
-  does_not_meet: { mark: "✕", label: "You don’t meet this", cls: "bg-ink text-white" },
+  meets: { mark: "✓", label: "You meet this", cls: "bg-done-bg text-on-done" },
+  does_not_meet: { mark: "✕", label: "You don’t meet this", cls: "bg-ink text-bg" },
   unsure: { mark: "?", label: "Not sure", cls: "bg-surface text-ink" },
 } as const;
 
 const OVERALL: Record<Overall, { mark: string; cls: string; note: string }> = {
-  qualify: { mark: "✓", cls: "bg-done-bg text-done", note: "Your profile meets every rule we found." },
+  qualify: { mark: "✓", cls: "bg-done-bg text-on-done", note: "Your profile meets every rule we found." },
   check: { mark: "?", cls: "bg-surface text-ink", note: "Some rules need a closer look. See below." },
-  not_qualify: { mark: "✕", cls: "bg-ink text-white", note: "At least one rule rules you out. See below." },
+  not_qualify: { mark: "✕", cls: "bg-ink text-bg", note: "At least one rule rules you out. See below." },
   no_rules: { mark: "–", cls: "bg-surface text-ink", note: "The post doesn’t say who can apply. Read it to be sure." },
 };
 

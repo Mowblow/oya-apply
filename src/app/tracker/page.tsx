@@ -7,7 +7,7 @@ import { ListSkeleton } from "@/components/TabScreenSkeleton";
 import { Screen } from "@/components/ui/Screen";
 import { h1 } from "@/components/ui/styles";
 import { listOpportunities } from "@/lib/data";
-import { firstName } from "@/lib/types";
+import { greetName } from "@/lib/types";
 import { TrackerList } from "./TrackerList";
 
 export const metadata: Metadata = { title: "Tracker" };
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Tracker" };
 export default function TrackerPage() {
   return (
     <Screen as="div">
-      <main className="flex flex-1 flex-col gap-4 px-4 pt-5 pb-6">
+      <main className="flex flex-1 flex-col gap-4 px-4 pt-5 pb-28">
         <Suspense
           fallback={
             <>
@@ -34,7 +34,7 @@ export default function TrackerPage() {
 }
 
 async function TrackerContent() {
-  const { profile, opportunities } = await listOpportunities(["saved", "closed", "applied"]);
+  const { profile, opportunities } = await listOpportunities(["reading", "saved", "closed", "applied"]);
   const now = DateTime.now();
   const weekEnd = now.plus({ days: 7 });
   const open = opportunities.filter((o) => o.status !== "applied");
@@ -50,9 +50,9 @@ async function TrackerContent() {
 
   return (
     <>
-      <AppHeader initial={firstName(profile.full_name).charAt(0).toUpperCase()} />
+      <AppHeader initial={greetName(profile).charAt(0).toUpperCase()} theme={profile.theme} />
       <div>
-        <h1 className={h1}>Hi {firstName(profile.full_name)}</h1>
+        <h1 className={h1}>Hi {greetName(profile)}</h1>
         <p className="mt-1 text-muted">{summary}</p>
       </div>
       <TrackerList opportunities={open} timezone={profile.timezone} />

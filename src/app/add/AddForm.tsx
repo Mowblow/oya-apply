@@ -2,12 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ReadingPost } from "@/components/ReadingPost";
+import { ReadingPost, ReadQueued } from "@/components/ReadingPost";
 import { ImageIcon } from "@/components/ui/icons";
 import { field, primaryButton } from "@/components/ui/styles";
-import { api, DRAFT_KEY } from "@/lib/client-api";
+import { DRAFT_KEY } from "@/lib/client-api";
 import { shrinkImage } from "@/lib/images";
-import type { OpportunityDraft } from "@/lib/types";
+import { readPost, type ReadStep } from "@/lib/read-client";
 
 type Tab = "text" | "link" | "screenshot";
 const tabs: { id: Tab; label: string }[] = [
@@ -24,11 +24,14 @@ export function AddForm() {
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [step, setStep] = useState<ReadStep | null>(null);
+  const [queued, setQueued] = useState<string | null>(null);
 
   const ready = tab === "text" ? text.trim().length > 0 : tab === "link" ? url.trim().length > 0 : files.length > 0;
 
   async function read() {
     setBusy(true);
+    setStep(null);
     setError(null);
     let body: Record<string, unknown> = { type: tab };
     if (tab === "text") body.text = text;
@@ -41,18 +44,20 @@ export function AddForm() {
         return setError("We couldn’t open one of those images. Try a PNG or JPG screenshot.");
       }
     }
-    const res = await api<{ draft: OpportunityDraft }>("/api/extract", { body });
-    if (res.error || !res.data) {
+    const res = await readPost(body, setStep);
+    if (res.kind === "queued") return setQueued(res.message);
+    if (res.kind === "error") {
       setBusy(false);
-      setError(res.error ?? "Something went wrong.");
-      if (res.extra?.needsPaste) setTab("text");
+      setError(res.error);
+      if (res.needsPaste) setTab("text");
       return;
     }
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(res.data.draft));
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(res.draft));
     router.push("/add/confirm");
   }
 
-  if (busy) return <ReadingPost />;
+  if (queued) return <ReadQueued message={queued} />;
+  if (busy) return <ReadingPost step={step} withPage={tab === "link"} />;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -136,6 +141,8 @@ export function AddForm() {
                   if (list.length > 3) setError("Choose up to 3 screenshots. We kept the first 3.");
                   else setError(null);
                   setFiles(list.slice(0, 3));
+                  // Reset so choosing the same file again still fires onChange.
+                  e.target.value = "";
                 }}
               />
             </label>

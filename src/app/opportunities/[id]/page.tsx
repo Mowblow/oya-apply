@@ -6,7 +6,7 @@ import { BackLink } from "@/components/ui/BackLink";
 import { Screen } from "@/components/ui/Screen";
 import { h1 } from "@/components/ui/styles";
 import { getSession } from "@/lib/data";
-import { closingLabel, reminderLabel, zoneLabel } from "@/lib/dates";
+import { closingLabel, eventLabel, reminderLabel, zoneLabel } from "@/lib/dates";
 import { CATEGORY_LABEL, type OpportunityRow } from "@/lib/types";
 import { DetailView } from "./DetailView";
 
@@ -66,6 +66,7 @@ async function Detail({ id }: { id: string }) {
       <DetailView
         opp={opp}
         closing={opp.deadline_at ? `${closingLabel(opp.deadline_at, tz)} (${zoneLabel(tz)})` : null}
+        eventStart={opp.event_starts_at ? `${eventLabel(opp.event_starts_at, tz)} (${zoneLabel(tz)})` : null}
         nextReminder={nextReminder}
         hasNextReminder={!!next}
       />

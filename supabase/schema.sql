@@ -1,6 +1,8 @@
 -- Oya Apply — Supabase schema
 -- Run this whole file in the Supabase dashboard: SQL Editor > New query > paste > Run.
 -- Re-runnable: IF NOT EXISTS / CREATE OR REPLACE / DROP POLICY IF EXISTS.
+-- After this file, also run supabase/migrations/002_events_onboarding_reading_stats.sql
+-- (a fresh project runs both, in order).
 -- Every table has Row Level Security: a signed-in user can only read and write rows where
 -- user_id = auth.uid(). The service role (server only: cron, email links) bypasses RLS.
 
