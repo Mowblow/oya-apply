@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/ui/BackLink";
 import { AppShell } from "@/components/AppShell";
-import { h1 } from "@/components/ui/styles";
 import { getSession } from "@/lib/data";
 import {
   closingLabel,
@@ -67,7 +66,7 @@ async function Detail({ id }: { id: string }) {
         : "None until you add a deadline.";
 
   const header = (
-    <>
+    <header>
       <div className="flex items-center justify-between">
         <BackLink href={opp.status === "applied" ? "/applied" : "/tracker"}>
           {opp.status === "applied" ? "Applied" : "Tracker"}
@@ -79,12 +78,14 @@ async function Detail({ id }: { id: string }) {
           Edit
         </Link>
       </div>
-      <h1 className={`mt-4 ${h1}`}>{opp.title}</h1>
-      <p className="mt-2 text-muted">
+      <p className="mt-3 font-bold text-muted">
         {CATEGORY_LABEL[opp.category]}
         {opp.organisation ? `, ${opp.organisation}` : ""}
       </p>
-    </>
+      <h1 className="mt-1 font-display text-h3 leading-[1.15] font-extrabold tracking-[-0.3px] text-balance break-words">
+        {opp.title}
+      </h1>
+    </header>
   );
   return (
     <DetailView

@@ -16,7 +16,7 @@ export function ConfirmClient() {
   const raw = useSyncExternalStore(subscribe, read, () => undefined);
   if (raw === undefined)
     return (
-      <AppShell current="add" padded={false} className="bg-surface">
+      <AppShell current="add" tone="surface">
         <div aria-busy="true" />
       </AppShell>
     );
@@ -41,7 +41,7 @@ export function ConfirmClient() {
   }
 
   return (
-    <AppShell current="add" padded={false} className="bg-surface">
+    <AppShell current="add" tone="surface">
       <OpportunityForm
         initial={draft}
         mode="create"

@@ -27,7 +27,12 @@ export function AddForm() {
   const [step, setStep] = useState<ReadStep | null>(null);
   const [queued, setQueued] = useState<string | null>(null);
 
-  const ready = tab === "text" ? text.trim().length > 0 : tab === "link" ? url.trim().length > 0 : files.length > 0;
+  const ready =
+    tab === "text"
+      ? text.trim().length > 0
+      : tab === "link"
+        ? url.trim().length > 0
+        : files.length > 0;
 
   async function read() {
     setBusy(true);
@@ -41,7 +46,9 @@ export function AddForm() {
         body = { type: tab, images: await Promise.all(files.map(shrinkImage)) };
       } catch {
         setBusy(false);
-        return setError("We couldn’t open one of those images. Try a PNG or JPG screenshot.");
+        return setError(
+          "We couldn’t open one of those images. Try a PNG or JPG screenshot.",
+        );
       }
     }
     const res = await readPost(body, setStep);
@@ -61,7 +68,11 @@ export function AddForm() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div role="tablist" aria-label="What are you adding?" className="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-surface p-1">
+      <div
+        role="tablist"
+        aria-label="What are you adding?"
+        className="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-surface p-1"
+      >
         {tabs.map((t) => {
           const on = tab === t.id;
           return (
@@ -74,7 +85,9 @@ export function AddForm() {
               aria-controls="add-panel"
               onClick={() => setTab(t.id)}
               className={`min-h-11 rounded-lg border-[1.5px] px-1 text-base font-bold ${
-                on ? "border-line bg-card text-ink" : "border-transparent bg-transparent text-muted hover:text-ink"
+                on
+                  ? "border-line bg-card text-ink"
+                  : "border-transparent bg-transparent text-muted hover:text-ink"
               }`}
             >
               {t.label}
@@ -84,12 +97,20 @@ export function AddForm() {
       </div>
 
       {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-surface p-3 leading-normal font-bold">
+        <p
+          role="alert"
+          className="mt-4 rounded-xl bg-surface p-3 leading-normal font-bold"
+        >
           {error}
         </p>
       )}
 
-      <div id="add-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex flex-col">
+      <div
+        id="add-panel"
+        role="tabpanel"
+        aria-labelledby={`tab-${tab}`}
+        className="flex flex-col"
+      >
         {tab === "text" && (
           <>
             <label htmlFor="paste" className="mt-6 font-bold">
@@ -120,8 +141,8 @@ export function AddForm() {
               className={`mt-2 ${field} placeholder:text-muted`}
             />
             <p className="mt-2 leading-normal text-muted">
-              Some sites, like Google Forms and LinkedIn, don’t let us in. If that happens we’ll ask you to paste the
-              text instead.
+              Some sites, like Google Forms and LinkedIn, don’t let us in. If
+              that happens we’ll ask you to paste the text instead.
             </p>
           </>
         )}
@@ -129,8 +150,12 @@ export function AddForm() {
           <>
             <label className="mt-6 flex min-h-[clamp(12rem,30dvh,18rem)] flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-dashed border-line bg-card p-4 text-center text-lg font-bold text-ink hover:bg-surface">
               <ImageIcon />
-              {files.length ? `${files.length} of 3 chosen. Tap to change` : "Choose screenshots"}
-              <span className="font-normal text-muted">Up to 3 images of the same post</span>
+              {files.length
+                ? `${files.length} of 3 chosen. Tap to change`
+                : "Choose screenshots"}
+              <span className="font-normal text-muted">
+                Up to 3 images of the same post
+              </span>
               <input
                 type="file"
                 accept="image/*"
@@ -138,7 +163,10 @@ export function AddForm() {
                 className="sr-only"
                 onChange={(e) => {
                   const list = Array.from(e.target.files ?? []);
-                  if (list.length > 3) setError("Choose up to 3 screenshots. We kept the first 3.");
+                  if (list.length > 3)
+                    setError(
+                      "Choose up to 3 screenshots. We kept the first 3.",
+                    );
                   else setError(null);
                   setFiles(list.slice(0, 3));
                   // Reset so choosing the same file again still fires onChange.
@@ -160,17 +188,21 @@ export function AddForm() {
       </div>
 
       <p className="mt-4 leading-normal text-muted">
-        On Android it’s quicker from WhatsApp: hold the message, tap Share, then pick Oya Apply.
+        On Android it’s quicker from WhatsApp: hold the message, tap Share, then
+        pick Oya Apply.
       </p>
 
-      <button
-        type="button"
-        onClick={read}
-        disabled={!ready}
-        className={`mt-auto ${primaryButton} disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`}
-      >
-        Read it for me
-      </button>
+      {/* Phones: stuck to the bottom, in thumb reach. Bigger screens: right under the form. */}
+      <div className="sticky bottom-0 z-10 bleed-page mt-auto bg-bg px-page pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:mt-6 md:bg-transparent md:px-0 md:pt-0 md:pb-0">
+        <button
+          type="button"
+          onClick={read}
+          disabled={!ready}
+          className={`w-full ${primaryButton} disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`}
+        >
+          Read it for me
+        </button>
+      </div>
     </div>
   );
 }

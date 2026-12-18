@@ -26,26 +26,26 @@ const steps = [
 export default function SetupEmailPage() {
   return (
     <SplitScreen
+      step={{ n: 2, of: 2 }}
+      preview={<AppPreview plain />}
       aside={
         <>
-          <p className="text-muted">Step 2 of 2</p>
-          <h1 className={`mt-2 ${h1}`}>Let our reminders through</h1>
+          <h1 className={h1}>Let our reminders through</h1>
           <p className="mt-3 text-lg leading-normal text-pretty text-muted">
             Keep your other email quiet. One minute of setup and only Oya Apply
             reminders will ping your phone.
           </p>
-          <p className="mt-6 rounded-xl bg-surface p-4 leading-[1.4]">
+          <p className="mt-6 rounded-xl bg-surface p-4 leading-[1.4] lg:bg-card">
             Our reminders come from{" "}
             <b className="font-bold break-all">
               {process.env.GMAIL_USER || "Oya Apply"}
             </b>
             . We just sent you a test.
           </p>
-          <AppPreview className="mt-10 hidden lg:block" />
         </>
       }
     >
-      <ol className="mt-6 flex flex-col gap-5 lg:mt-0">
+      <ol className="mt-8 flex flex-col gap-6 lg:mt-0">
         {steps.map((s, i) => (
           <li key={s.title} className="flex gap-4">
             <span className="min-w-4 font-display text-title leading-[1.1] font-extrabold">

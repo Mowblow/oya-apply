@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Edit" };
 
 export default function EditPage({ params }: PageProps<"/opportunities/[id]/edit">) {
   return (
-    <AppShell padded={false} className="bg-surface">
+    <AppShell tone="surface">
       <Suspense fallback={<div aria-busy="true" className="min-h-[30dvh] bg-bg" />}>
         {params.then(({ id }) => (
           <Edit id={id} />

@@ -13,8 +13,21 @@ const OVERALL: Record<Overall, { mark: string; cls: string; note: string }> = {
   no_rules: { mark: "–", cls: "bg-surface text-ink", note: "The post doesn’t say who can apply. Read it to be sure." },
 };
 
-export function OverallResult({ overall }: { overall: Overall }) {
+/** The overall answer. "lg" is the summary card on Detail, sized to sit beside the deadline. */
+export function OverallResult({ overall, size = "md" }: { overall: Overall; size?: "md" | "lg" }) {
   const o = OVERALL[overall];
+  if (size === "lg")
+    return (
+      <div className={`flex h-full items-center gap-4 rounded-card p-5 ${o.cls}`}>
+        <span aria-hidden="true" className="font-display text-countdown leading-none font-extrabold">
+          {o.mark}
+        </span>
+        <div>
+          <div className="font-display text-title leading-[1.15] font-extrabold">{OVERALL_LABEL[overall]}</div>
+          <div className="mt-1">{o.note}</div>
+        </div>
+      </div>
+    );
   return (
     <div className={`flex items-center gap-3 rounded-xl p-3 ${o.cls}`}>
       <span aria-hidden="true" className="font-display text-2xl leading-none font-extrabold">

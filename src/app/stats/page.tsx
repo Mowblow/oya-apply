@@ -59,9 +59,9 @@ async function StatsContent() {
     ["Reads today", n(s.reads_today)],
   ];
   return (
-    <dl className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2 md:gap-3">
+    <dl className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2 md:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] md:gap-4">
       {rows.map(([label, value, hint]) => (
-        <div key={label} className="flex flex-col rounded-card bg-surface p-4">
+        <div key={label} className="flex flex-col rounded-card border border-line bg-card p-[clamp(1rem,2vw,1.5rem)]">
           <dt className="leading-tight font-bold text-muted">{label}</dt>
           <dd className="order-first font-display text-h1 leading-[1.1] font-extrabold tabular-nums">{value}</dd>
           {hint && <dd className="mt-1 leading-snug text-muted">{hint}</dd>}

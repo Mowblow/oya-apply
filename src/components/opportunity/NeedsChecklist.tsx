@@ -1,6 +1,7 @@
 "use client";
 
 import type { NeedItem } from "@/lib/types";
+import { NeedsProgress } from "./Status";
 
 const TYPE_LABEL: Record<NeedItem["type"], string> = {
   document: "Document",
@@ -14,12 +15,9 @@ const TYPE_LABEL: Record<NeedItem["type"], string> = {
 
 export function NeedsChecklist({ items, onToggle }: { items: NeedItem[]; onToggle: (id: string) => void }) {
   if (!items.length) return <p className="text-muted">The post doesn’t list anything to submit.</p>;
-  const done = items.filter((n) => n.done).length;
   return (
     <>
-      <p className="text-muted">
-        {done} of {items.length} done
-      </p>
+      <NeedsProgress items={items} className="text-muted" />
       <ul className="mt-2 flex flex-col">
         {items.map((n) => (
           <li key={n.id} className="border-t border-line first:border-t-0">

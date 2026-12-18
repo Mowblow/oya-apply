@@ -13,17 +13,25 @@ export const metadata: Metadata = { title: "About you" };
 export default function OnboardingPage() {
   return (
     <SplitScreen
-      longForm
+      step={{ n: 1, of: 2 }}
+      preview={<AppPreview plain />}
       aside={
         <>
-          <p className="text-muted">Step 1 of 2</p>
-          <h1 className={`mt-2 ${h1}`}>About you</h1>
-          <p className="mt-2 text-lg leading-normal text-muted">So we know what to call you and when to send reminders.</p>
-          <AppPreview className="mt-10 hidden lg:block" />
+          <h1 className={h1}>About you</h1>
+          <p className="mt-2 text-lg leading-normal text-muted">
+            So we know what to call you and when to send reminders.
+          </p>
         </>
       }
     >
-      <Suspense fallback={<div aria-busy="true" className="mt-6 min-h-[50dvh] rounded-card bg-surface lg:mt-0" />}>
+      <Suspense
+        fallback={
+          <div
+            aria-busy="true"
+            className="mt-6 min-h-[50dvh] rounded-card bg-surface lg:mt-0"
+          />
+        }
+      >
         <Content />
       </Suspense>
     </SplitScreen>
