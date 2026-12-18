@@ -1,28 +1,62 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ReadingPost } from "@/components/ReadingPost";
 import { ImageIcon } from "@/components/ui/icons";
 import { field, primaryButton } from "@/components/ui/styles";
-import { sampleSharedPost } from "@/lib/sample-data";
+import { api, DRAFT_KEY } from "@/lib/client-api";
+import { shrinkImage } from "@/lib/images";
+import type { OpportunityDraft } from "@/lib/types";
 
-type Tab = "text" | "link" | "shot";
+type Tab = "text" | "link" | "screenshot";
 const tabs: { id: Tab; label: string }[] = [
   { id: "text", label: "Text" },
   { id: "link", label: "Link" },
-  { id: "shot", label: "Screenshot" },
+  { id: "screenshot", label: "Screenshot" },
 ];
 
 export function AddForm() {
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("text");
+  const [text, setText] = useState("");
+  const [url, setUrl] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const ready = tab === "text" ? text.trim().length > 0 : tab === "link" ? url.trim().length > 0 : files.length > 0;
+
+  async function read() {
+    setBusy(true);
+    setError(null);
+    let body: Record<string, unknown> = { type: tab };
+    if (tab === "text") body.text = text;
+    if (tab === "link") body.url = url;
+    if (tab === "screenshot") {
+      try {
+        body = { type: tab, images: await Promise.all(files.map(shrinkImage)) };
+      } catch {
+        setBusy(false);
+        return setError("We couldn’t open one of those images. Try a PNG or JPG screenshot.");
+      }
+    }
+    const res = await api<{ draft: OpportunityDraft }>("/api/extract", { body });
+    if (res.error || !res.data) {
+      setBusy(false);
+      setError(res.error ?? "Something went wrong.");
+      if (res.extra?.needsPaste) setTab("text");
+      return;
+    }
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(res.data.draft));
+    router.push("/add/confirm");
+  }
+
+  if (busy) return <ReadingPost />;
 
   return (
     <div className="flex flex-1 flex-col">
-      <div
-        role="tablist"
-        aria-label="What are you adding?"
-        className="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-surface p-1"
-      >
+      <div role="tablist" aria-label="What are you adding?" className="mt-6 grid grid-cols-3 gap-1 rounded-xl bg-surface p-1">
         {tabs.map((t) => {
           const on = tab === t.id;
           return (
@@ -34,7 +68,7 @@ export function AddForm() {
               aria-selected={on}
               aria-controls="add-panel"
               onClick={() => setTab(t.id)}
-              className={`h-11 rounded-lg border-[1.5px] text-[15px] font-bold ${
+              className={`h-11 rounded-lg border-[1.5px] text-base font-bold ${
                 on ? "border-line bg-card text-ink" : "border-transparent bg-transparent text-muted hover:text-ink"
               }`}
             >
@@ -44,6 +78,12 @@ export function AddForm() {
         })}
       </div>
 
+      {error && (
+        <p role="alert" className="mt-4 rounded-xl bg-surface p-3 leading-normal font-bold">
+          {error}
+        </p>
+      )}
+
       <div id="add-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex flex-col">
         {tab === "text" && (
           <>
@@ -52,8 +92,10 @@ export function AddForm() {
             </label>
             <textarea
               id="paste"
-              defaultValue={sampleSharedPost}
-              className="mt-2 h-72 resize-none rounded-xl border-[1.5px] border-line bg-card p-3 text-base leading-normal text-ink"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Paste the whole WhatsApp message or post here"
+              className="mt-2 h-72 resize-none rounded-xl border-[1.5px] border-line bg-card p-3 text-base leading-normal text-ink placeholder:text-muted"
             />
           </>
         )}
@@ -67,32 +109,61 @@ export function AddForm() {
               type="url"
               inputMode="url"
               autoComplete="off"
-              defaultValue="https://brightfutures.example/apply"
-              className={`mt-2 ${field}`}
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://"
+              className={`mt-2 ${field} placeholder:text-muted`}
             />
-            <p className="mt-2 text-sm leading-normal text-muted">
-              Some sites, like Google Forms and LinkedIn, don’t let us in. If that happens we’ll ask you to paste
-              the text instead.
+            <p className="mt-2 leading-normal text-muted">
+              Some sites, like Google Forms and LinkedIn, don’t let us in. If that happens we’ll ask you to paste the
+              text instead.
             </p>
           </>
         )}
-        {tab === "shot" && (
-          <label className="mt-6 flex h-58 flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-dashed border-line bg-card text-[17px] font-bold text-ink hover:bg-surface">
-            <ImageIcon />
-            Choose screenshots
-            <span className="text-sm font-normal text-muted">Up to 3 images of the same post</span>
-            <input type="file" accept="image/*" multiple className="sr-only" />
-          </label>
+        {tab === "screenshot" && (
+          <>
+            <label className="mt-6 flex min-h-58 flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-dashed border-line bg-card p-4 text-center text-[17px] font-bold text-ink hover:bg-surface">
+              <ImageIcon />
+              {files.length ? `${files.length} of 3 chosen. Tap to change` : "Choose screenshots"}
+              <span className="font-normal text-muted">Up to 3 images of the same post</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  const list = Array.from(e.target.files ?? []);
+                  if (list.length > 3) setError("Choose up to 3 screenshots. We kept the first 3.");
+                  else setError(null);
+                  setFiles(list.slice(0, 3));
+                }}
+              />
+            </label>
+            {files.length > 0 && (
+              <ul className="mt-2 flex flex-col gap-1 text-muted">
+                {files.map((f) => (
+                  <li key={f.name + f.size} className="truncate">
+                    {f.name}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
       </div>
 
-      <p className="mt-4 text-sm leading-normal text-muted">
+      <p className="mt-4 leading-normal text-muted">
         On Android it’s quicker from WhatsApp: hold the message, tap Share, then pick Oya Apply.
       </p>
 
-      <Link href="/add/confirm" className={`mt-auto ${primaryButton}`}>
+      <button
+        type="button"
+        onClick={read}
+        disabled={!ready}
+        className={`mt-auto ${primaryButton} disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`}
+      >
         Read it for me
-      </Link>
+      </button>
     </div>
   );
 }

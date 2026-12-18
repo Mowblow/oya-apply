@@ -20,7 +20,13 @@ export function getMailer() {
   return transporter;
 }
 
-export async function sendMail(opts: { to: string; subject: string; html: string; text?: string }) {
+export async function sendMail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+  headers?: Record<string, string>;
+}) {
   return getMailer().sendMail({
     from: `Oya Apply <${process.env.GMAIL_USER}>`,
     ...opts,

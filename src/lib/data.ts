@@ -1,0 +1,27 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import type { OpportunityRow, ProfileRow } from "@/lib/types";
+
+/** Signed-in user's client and profile for server components; redirects to Welcome if signed out. */
+export async function getSession() {
+  const db = await createClient();
+  const {
+    data: { user },
+  } = await db.auth.getUser();
+  if (!user) redirect("/");
+  const { data: profile } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle<ProfileRow>();
+  if (!profile) redirect("/?error=profile");
+  return { db, user, profile };
+}
+
+export async function listOpportunities(statuses: string[]) {
+  const { db, profile } = await getSession();
+  const { data } = await db
+    .from("opportunities")
+    .select("*")
+    .in("status", statuses)
+    .order("deadline_at", { ascending: true, nullsFirst: false });
+  return { profile, opportunities: (data ?? []) as OpportunityRow[] };
+}

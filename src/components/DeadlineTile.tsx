@@ -1,30 +1,29 @@
-import type { Opportunity } from "@/lib/sample-data";
+import { timeLeft } from "@/lib/dates";
 
-const tone: Record<Opportunity["urgency"], string> = {
-  urgent: "bg-urgent text-ink",
-  soon: "bg-card text-ink",
-  later: "bg-card text-muted",
-  unknown: "bg-check text-ink",
-  applied: "bg-done-bg text-done",
-};
+// The 60×60 countdown square: days left (hours on the last day), "?" with no deadline,
+// ✓ when applied. Orange only when 3 days or less are left.
+export function DeadlineTile({
+  deadlineAt,
+  applied = false,
+  now,
+}: {
+  deadlineAt: string | null;
+  applied?: boolean;
+  now?: import("luxon").DateTime;
+}) {
+  const left = timeLeft(deadlineAt, now);
+  let big: string, small: string, tone: string;
+  if (applied) [big, small, tone] = ["✓", "applied", "bg-done-bg text-done"];
+  else if (!left) [big, small, tone] = ["?", "add date", "bg-card text-ink"];
+  else if (left.closed) [big, small, tone] = ["–", "closed", "bg-card text-muted"];
+  else [big, small, tone] = [left.big, left.small, left.urgent ? "bg-urgent text-ink" : "bg-card text-ink"];
 
-// The 60×60 countdown square: days left, "?" when no deadline, ✓ when applied.
-export function DeadlineTile({ opp }: { opp: Pick<Opportunity, "urgency" | "daysLeft"> }) {
-  const big = opp.urgency === "applied" ? "✓" : opp.daysLeft === null ? "?" : String(opp.daysLeft);
-  const small =
-    opp.urgency === "applied"
-      ? "applied"
-      : opp.daysLeft === null
-        ? "add date"
-        : opp.daysLeft === 1
-          ? "day left"
-          : "days left";
   return (
-    <div
-      className={`flex size-[60px] shrink-0 flex-col items-center justify-center rounded-lg ${tone[opp.urgency]}`}
-    >
-      <span className="font-display text-2xl leading-none font-extrabold tabular-nums">{big}</span>
-      <span className="text-xs font-bold">{small}</span>
+    <div className={`flex size-[72px] shrink-0 flex-col items-center justify-center rounded-lg text-center ${tone}`}>
+      <span aria-hidden={applied || undefined} className="font-display text-2xl leading-none font-extrabold tabular-nums">
+        {big}
+      </span>
+      <span className="text-base leading-tight font-bold">{small}</span>
     </div>
   );
 }

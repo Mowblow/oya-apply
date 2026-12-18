@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { Swoosh } from "@/components/ui/Swoosh";
 import { Screen } from "@/components/ui/Screen";
-import { DeadlineTile } from "@/components/DeadlineTile";
-import { outlineButton, primaryButton } from "@/components/ui/styles";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 // 1 · Welcome
 export default function WelcomePage() {
@@ -19,24 +17,22 @@ export default function WelcomePage() {
       </p>
 
       <section aria-label="Example" className="mt-8 rounded-card bg-surface p-4">
-        <h2 className="mb-3 text-sm font-bold text-muted">What a saved opportunity looks like</h2>
+        <h2 className="mb-3 text-base font-bold text-muted">What a saved opportunity looks like</h2>
         <div className="flex items-center gap-3 rounded-xl bg-card p-3">
-          <DeadlineTile opp={{ urgency: "urgent", daysLeft: 2 }} />
+          <div className="flex size-[72px] shrink-0 flex-col items-center justify-center rounded-lg bg-urgent text-center text-ink">
+            <span className="font-display text-2xl leading-none font-extrabold">2</span>
+            <span className="text-base leading-tight font-bold">days left</span>
+          </div>
           <div className="min-w-0">
             <div className="leading-[1.3] font-bold">Bright Futures Undergraduate Scholarship</div>
-            <div className="mt-0.5 text-sm text-muted">Reminder emails Wed and Thu, 9am</div>
+            <div className="mt-0.5 text-muted">Reminder emails Wed and Thu, 9am</div>
           </div>
         </div>
       </section>
 
       <div className="mt-auto flex flex-col gap-3 pt-8">
-        <Link href="/setup-email" className={primaryButton}>
-          Continue with Google
-        </Link>
-        <Link href="/setup-email" className={outlineButton}>
-          Email me a sign-in link
-        </Link>
-        <p className="mt-1 text-center text-sm text-muted">Free to use.</p>
+        <GoogleSignInButton />
+        <p className="mt-1 text-center text-muted">Free to use.</p>
       </div>
     </Screen>
   );

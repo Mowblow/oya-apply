@@ -2,19 +2,38 @@
 
 import { useState } from "react";
 import { OpportunityGroup } from "@/components/OpportunityList";
-import type { Opportunity, OpportunityType } from "@/lib/sample-data";
+import type { Category, OpportunityRow } from "@/lib/types";
 
-const filters: { value: OpportunityType | "All"; label: string }[] = [
-  { value: "All", label: "All" },
-  { value: "Scholarship", label: "Scholarships" },
-  { value: "Internship", label: "Internships" },
-  { value: "Job", label: "Jobs" },
-  { value: "Grant", label: "Grants" },
+const filters: { value: Category | "all"; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "scholarship", label: "Scholarships" },
+  { value: "internship", label: "Internships" },
+  { value: "job", label: "Jobs" },
+  { value: "grant", label: "Grants" },
 ];
 
-export function TrackerList({ opportunities }: { opportunities: Opportunity[] }) {
-  const [type, setType] = useState<OpportunityType | "All">("All");
-  const shown = type === "All" ? opportunities : opportunities.filter((o) => o.type === type);
+const WEEK = 7 * 24 * 3600 * 1000;
+
+function group(list: OpportunityRow[], now: number) {
+  const week: OpportunityRow[] = [];
+  const later: OpportunityRow[] = [];
+  const closed: OpportunityRow[] = [];
+  for (const o of list) {
+    const t = o.deadline_at ? new Date(o.deadline_at).getTime() : null;
+    if (o.status === "closed" || (t !== null && t <= now)) closed.push(o);
+    else if (t !== null && t - now <= WEEK) week.push(o);
+    else later.push(o);
+  }
+  const byDeadline = (a: OpportunityRow, b: OpportunityRow) =>
+    (a.deadline_at ?? "9999").localeCompare(b.deadline_at ?? "9999");
+  return { week: week.sort(byDeadline), later: later.sort(byDeadline), closed: closed.sort(byDeadline).reverse() };
+}
+
+export function TrackerList({ opportunities, timezone }: { opportunities: OpportunityRow[]; timezone: string }) {
+  const [type, setType] = useState<Category | "all">("all");
+  const [now] = useState(() => Date.now());
+  const shown = type === "all" ? opportunities : opportunities.filter((o) => o.category === type);
+  const g = group(shown, now);
 
   return (
     <>
@@ -31,7 +50,7 @@ export function TrackerList({ opportunities }: { opportunities: Opportunity[] })
               type="button"
               aria-pressed={on}
               onClick={() => setType(f.value)}
-              className={`h-11 shrink-0 rounded-full border-[1.5px] px-4 text-[15px] font-bold whitespace-nowrap ${
+              className={`h-11 shrink-0 rounded-full border-[1.5px] px-4 text-base font-bold whitespace-nowrap ${
                 on ? "border-ink bg-ink text-white" : "border-line bg-bg text-ink hover:bg-surface"
               }`}
             >
@@ -42,10 +61,13 @@ export function TrackerList({ opportunities }: { opportunities: Opportunity[] })
       </div>
 
       <div className="flex flex-col gap-6 pt-2">
-        <OpportunityGroup title="This week" items={shown.filter((o) => o.when === "week")} />
-        <OpportunityGroup title="Later" items={shown.filter((o) => o.when === "later")} />
+        <OpportunityGroup title="This week" items={g.week} timezone={timezone} />
+        <OpportunityGroup title="Later" items={g.later} timezone={timezone} />
+        <OpportunityGroup title="Closed" items={g.closed} timezone={timezone} />
         {!shown.length && (
-          <p className="rounded-card bg-surface p-4 text-muted">Nothing saved here yet.</p>
+          <p className="rounded-card bg-surface p-4 text-muted">
+            {opportunities.length ? "Nothing of this type yet." : "Nothing saved yet."}
+          </p>
         )}
       </div>
     </>

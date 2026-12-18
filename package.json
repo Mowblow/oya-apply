@@ -12,6 +12,7 @@
     "@google/genai": "^3.11.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
+    "luxon": "^3.7.2",
     "next": "16.5.3",
     "nodemailer": "^10.6.7",
     "react": "19.3.1",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/luxon": "^3.7.6",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",

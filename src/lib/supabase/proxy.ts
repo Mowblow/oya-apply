@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const PROTECTED = ["/tracker", "/applied", "/add", "/opportunities", "/profile", "/setup-email", "/share"];
+
 // Refreshes the Supabase auth session on each request and writes updated cookies.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -25,7 +27,18 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Do not put code between createServerClient and getUser().
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const path = request.nextUrl.pathname;
+  const redirectTo = (to: string) => {
+    const r = NextResponse.redirect(new URL(to, request.url));
+    response.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  };
+  if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) return redirectTo("/");
+  if (user && path === "/") return redirectTo("/tracker");
 
   return response;
 }

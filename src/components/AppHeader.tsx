@@ -1,20 +1,18 @@
 import Link from "next/link";
 import { Logo } from "./ui/Logo";
-import { sampleUser } from "@/lib/sample-data";
 
-export function AppHeader() {
+export function AppHeader({ initial }: { initial?: string }) {
   return (
     <div className="flex items-center justify-between">
       <Link href="/tracker" aria-label="Oya Apply, tracker">
         <Logo width={104} priority />
       </Link>
-      {/* Profile screen arrives in a later prompt. */}
       <Link
-        href="/"
+        href="/profile"
         aria-label="Your profile"
-        className="flex size-11 items-center justify-center rounded-full bg-surface font-bold text-ink no-underline"
+        className="flex size-11 items-center justify-center rounded-full bg-surface font-bold text-ink no-underline hover:text-accent-press"
       >
-        {sampleUser.initial}
+        {initial || "?"}
       </Link>
     </div>
   );

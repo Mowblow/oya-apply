@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Screen } from "@/components/ui/Screen";
 import { h1, primaryButton, quietButton } from "@/components/ui/styles";
+import { SendAgainButton } from "./SendAgainButton";
 
 export const metadata: Metadata = { title: "Let our reminders through" };
 
@@ -18,13 +19,13 @@ const steps = [
 export default function SetupEmailPage() {
   return (
     <Screen className="px-6 pt-8 pb-7">
-      <p className="text-sm text-muted">Step 2 of 2</p>
+      <p className="text-muted">Step 2 of 2</p>
       <h1 className={`mt-2 ${h1}`}>Let our reminders through</h1>
       <p className="mt-3 text-[17px] leading-normal text-pretty text-muted">
         Keep your other email quiet. One minute of setup and only Oya Apply reminders will ping your phone.
       </p>
       <p className="mt-6 rounded-xl bg-surface p-4 leading-[1.4]">
-        Our reminders come from <b className="font-bold">reminders@oyaapply.com</b>. We just sent you a test.
+        Our reminders come from <b className="font-bold break-all">{process.env.GMAIL_USER || "Oya Apply"}</b>. We just sent you a test.
       </p>
 
       <ol className="mt-6 flex flex-col gap-5">
@@ -44,9 +45,7 @@ export default function SetupEmailPage() {
           I’ve found the test email
         </Link>
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" className={`${quietButton} text-ink`}>
-            Send it again
-          </button>
+          <SendAgainButton />
           <Link href="/tracker" className={quietButton}>
             Do this later
           </Link>

@@ -14,4 +14,5 @@ export function getGemini() {
   return client;
 }
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+// Override with GEMINI_MODEL if Google retires this one.
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";

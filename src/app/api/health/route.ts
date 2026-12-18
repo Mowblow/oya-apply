@@ -8,6 +8,7 @@ export async function GET() {
     "GMAIL_USER",
     "GMAIL_APP_PASSWORD",
     "CRON_SECRET",
+    "APP_URL",
   ] as const;
   const env = Object.fromEntries(names.map((n) => [n, Boolean(process.env[n])]));
   const ok = Object.values(env).every(Boolean);

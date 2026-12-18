@@ -1,26 +1,33 @@
 import Link from "next/link";
-import type { Opportunity } from "@/lib/sample-data";
+import { shortDate } from "@/lib/dates";
+import { CATEGORY_LABEL, type OpportunityRow } from "@/lib/types";
 import { DeadlineTile } from "./DeadlineTile";
 import { h2 } from "./ui/styles";
 
-export function OpportunityGroup({ title, items }: { title: string; items: Opportunity[] }) {
+function meta(o: OpportunityRow, zone: string) {
+  const type = CATEGORY_LABEL[o.category];
+  if (o.status === "applied") return `${type}, applied${o.applied_at ? " " + shortDate(o.applied_at, zone) : ""}`;
+  if (!o.deadline_at) return `${type}, no deadline found yet`;
+  const closed = new Date(o.deadline_at) <= new Date();
+  return `${type}, ${closed ? "closed" : "closes"} ${shortDate(o.deadline_at, zone)}`;
+}
+
+export function OpportunityGroup({ title, items, timezone }: { title: string; items: OpportunityRow[]; timezone: string }) {
   if (!items.length) return null;
   return (
     <section>
       <h2 className={`${h2} mb-2`}>{title}</h2>
       <ul className="rounded-card bg-surface px-3 py-1">
         {items.map((o, i) => (
-          <li key={o.id} className={i === 0 ? "" : "shadow-[0_-1px_0_var(--color-line)]"}>
+          <li key={o.id} className={i === 0 ? "" : "border-t border-line"}>
             <Link
               href={`/opportunities/${o.id}`}
               className="flex items-center gap-3 py-3 text-ink no-underline hover:text-accent-press"
             >
-              <DeadlineTile opp={o} />
+              <DeadlineTile deadlineAt={o.deadline_at} applied={o.status === "applied"} />
               <div className="min-w-0">
-                <div className="leading-[1.3] font-bold">{o.name}</div>
-                <div className="mt-0.5 text-sm text-muted">
-                  {o.type}, {o.closesLabel}
-                </div>
+                <div className="leading-[1.3] font-bold">{o.title}</div>
+                <div className="mt-0.5 text-muted">{meta(o, timezone)}</div>
               </div>
             </Link>
           </li>
