@@ -73,7 +73,7 @@ export function AddForm() {
               aria-selected={on}
               aria-controls="add-panel"
               onClick={() => setTab(t.id)}
-              className={`h-11 rounded-lg border-[1.5px] text-base font-bold ${
+              className={`min-h-11 rounded-lg border-[1.5px] px-1 text-base font-bold ${
                 on ? "border-line bg-card text-ink" : "border-transparent bg-transparent text-muted hover:text-ink"
               }`}
             >
@@ -100,7 +100,7 @@ export function AddForm() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste the whole WhatsApp message or post here"
-              className="mt-2 h-72 resize-none rounded-xl border-[1.5px] border-line bg-card p-3 text-base leading-normal text-ink placeholder:text-muted"
+              className="mt-2 min-h-[clamp(14rem,40dvh,28rem)] resize-y rounded-xl border-[1.5px] border-line bg-card p-3 text-base leading-normal text-ink placeholder:text-muted"
             />
           </>
         )}
@@ -127,7 +127,7 @@ export function AddForm() {
         )}
         {tab === "screenshot" && (
           <>
-            <label className="mt-6 flex min-h-58 flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-dashed border-line bg-card p-4 text-center text-[17px] font-bold text-ink hover:bg-surface">
+            <label className="mt-6 flex min-h-[clamp(12rem,30dvh,18rem)] flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-dashed border-line bg-card p-4 text-center text-lg font-bold text-ink hover:bg-surface">
               <ImageIcon />
               {files.length ? `${files.length} of 3 chosen. Tap to change` : "Choose screenshots"}
               <span className="font-normal text-muted">Up to 3 images of the same post</span>

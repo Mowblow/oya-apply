@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OpportunityForm } from "@/components/opportunity/OpportunityForm";
+import { AppShell } from "@/components/AppShell";
 import { BackLink } from "@/components/ui/BackLink";
 import { h1 } from "@/components/ui/styles";
 import { getSession } from "@/lib/data";
@@ -12,13 +13,13 @@ export const metadata: Metadata = { title: "Edit" };
 
 export default function EditPage({ params }: PageProps<"/opportunities/[id]/edit">) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-surface text-ink">
-      <Suspense fallback={<div aria-busy="true" className="h-40 bg-bg" />}>
+    <AppShell padded={false} className="bg-surface">
+      <Suspense fallback={<div aria-busy="true" className="min-h-[30dvh] bg-bg" />}>
         {params.then(({ id }) => (
           <Edit id={id} />
         ))}
       </Suspense>
-    </main>
+    </AppShell>
   );
 }
 
@@ -54,12 +55,16 @@ async function Edit({ id }: { id: string }) {
     eventTime: ev.time,
   };
   return (
-    <>
-      <div className="flex flex-col bg-bg px-4 pt-3 pb-5">
-        <BackLink href={`/opportunities/${id}`}>Back</BackLink>
-        <h1 className={`mt-3 ${h1}`}>Edit</h1>
-      </div>
-      <OpportunityForm initial={draft} mode="edit" id={id} />
-    </>
+    <OpportunityForm
+      initial={draft}
+      mode="edit"
+      id={id}
+      header={
+        <>
+          <BackLink href={`/opportunities/${id}`}>Back</BackLink>
+          <h1 className={`mt-3 ${h1}`}>Edit</h1>
+        </>
+      }
+    />
   );
 }

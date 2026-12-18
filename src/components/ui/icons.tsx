@@ -35,3 +35,9 @@ export const ImageIcon = ({ size = 32, className }: P) => (
 export const ExternalIcon = ({ size = 18, className }: P) => (
   <svg {...base(size)} strokeWidth={2} className={className}><path d="M7 17 17 7M8 7h9v9" /></svg>
 );
+export const UserIcon = ({ size = 22, className }: P) => (
+  <svg {...base(size)} strokeWidth={2} className={className}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </svg>
+);

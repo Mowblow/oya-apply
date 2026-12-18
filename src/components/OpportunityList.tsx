@@ -21,12 +21,13 @@ export function OpportunityGroup({ title, items, timezone }: { title: string; it
   return (
     <section>
       <h2 className={`${h2} mb-2`}>{title}</h2>
-      <ul className="rounded-card bg-surface px-3 py-1">
-        {items.map((o, i) => (
-          <li key={o.id} className={i === 0 ? "" : "border-t border-line"}>
+      {/* Phones: one grouped list. 768px+: cards, 2 columns (3 from 1280px). */}
+      <ul className="rounded-card bg-surface px-3 py-1 md:grid md:grid-cols-2 md:gap-3 md:bg-transparent md:p-0 xl:grid-cols-3">
+        {items.map((o) => (
+          <li key={o.id} className="border-t border-line first:border-t-0 md:flex md:rounded-card md:border-t-0 md:bg-surface md:px-3">
             <Link
               href={`/opportunities/${o.id}`}
-              className="flex items-center gap-3 py-3 text-ink no-underline hover:text-accent-press"
+              className="flex w-full items-center gap-3 py-3 text-ink no-underline hover:text-accent-press"
             >
               <DeadlineTile deadlineAt={o.deadline_at} applied={o.status === "applied"} reading={o.status === "reading"} />
               <div className="min-w-0">

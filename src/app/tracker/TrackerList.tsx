@@ -57,7 +57,7 @@ export function TrackerList({ opportunities, timezone }: { opportunities: Opport
               type="button"
               aria-pressed={on}
               onClick={() => setType(f.value)}
-              className={`h-11 shrink-0 rounded-full border-[1.5px] px-4 text-base font-bold whitespace-nowrap ${
+              className={`min-h-11 shrink-0 rounded-full border-[1.5px] px-4 text-base font-bold whitespace-nowrap ${
                 on ? "border-ink bg-ink text-bg" : "border-line bg-bg text-ink hover:bg-surface"
               }`}
             >

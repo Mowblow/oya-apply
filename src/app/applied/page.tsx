@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { BottomNav } from "@/components/BottomNav";
+import { AppShell } from "@/components/AppShell";
 import { OpportunityGroup } from "@/components/OpportunityList";
 import { ListSkeleton } from "@/components/TabScreenSkeleton";
-import { Screen } from "@/components/ui/Screen";
 import { h1 } from "@/components/ui/styles";
 import { listOpportunities } from "@/lib/data";
 import { greetName } from "@/lib/types";
@@ -13,8 +12,7 @@ export const metadata: Metadata = { title: "Applied" };
 
 export default function AppliedPage() {
   return (
-    <Screen as="div">
-      <main className="flex flex-1 flex-col gap-4 px-4 pt-5 pb-28">
+    <AppShell current="applied" bottomNav className="gap-4">
         <Suspense
           fallback={
             <>
@@ -25,9 +23,7 @@ export default function AppliedPage() {
         >
           <AppliedContent />
         </Suspense>
-      </main>
-      <BottomNav current="applied" />
-    </Screen>
+    </AppShell>
   );
 }
 

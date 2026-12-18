@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DateTime } from "luxon";
 import { AppHeader } from "@/components/AppHeader";
-import { BottomNav } from "@/components/BottomNav";
+import { AppShell } from "@/components/AppShell";
 import { ListSkeleton } from "@/components/TabScreenSkeleton";
-import { Screen } from "@/components/ui/Screen";
 import { h1 } from "@/components/ui/styles";
 import { listOpportunities } from "@/lib/data";
 import { greetName } from "@/lib/types";
@@ -15,8 +14,7 @@ export const metadata: Metadata = { title: "Tracker" };
 // 3 · Tracker (home)
 export default function TrackerPage() {
   return (
-    <Screen as="div">
-      <main className="flex flex-1 flex-col gap-4 px-4 pt-5 pb-28">
+    <AppShell current="tracker" bottomNav className="gap-4">
         <Suspense
           fallback={
             <>
@@ -27,9 +25,7 @@ export default function TrackerPage() {
         >
           <TrackerContent />
         </Suspense>
-      </main>
-      <BottomNav current="tracker" />
-    </Screen>
+    </AppShell>
   );
 }
 

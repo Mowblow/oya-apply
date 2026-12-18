@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Nunito } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { ThemeWatcher } from "@/components/ThemeWatcher";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const atkinson = Atkinson_Hyperlegible({
@@ -14,8 +16,6 @@ const nunito = Nunito({
   weight: ["800"],
   subsets: ["latin"],
 });
-
-const THEME_SCRIPT = `try{var t=localStorage.getItem("oya:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   title: { default: "Oya Apply", template: "%s · Oya Apply" },
@@ -40,16 +40,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${atkinson.variable} ${nunito.variable} h-full antialiased`}
+      className={`${atkinson.variable} ${nunito.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
-        {/* Apply the saved theme before first paint (no flash). "system" = follow the phone. */}
+        {/* Put "dark" or "light" on <html> before first paint (no flash). "system" = follow the phone. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="min-h-full bg-bg text-ink">
+      <body className="min-h-dvh bg-bg text-ink">
         {children}
         <ServiceWorkerRegister />
+        <ThemeWatcher />
       </body>
     </html>
   );

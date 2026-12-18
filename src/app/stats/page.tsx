@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/ui/BackLink";
-import { Screen } from "@/components/ui/Screen";
+import { AppShell } from "@/components/AppShell";
 import { h1 } from "@/components/ui/styles";
 import { getSession } from "@/lib/data";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,13 +23,13 @@ type Stats = {
 // Admin only (profiles.is_admin). Everyone else gets a 404.
 export default function StatsPage() {
   return (
-    <Screen className="px-4 pt-3 pb-6">
+    <AppShell>
       <BackLink href="/tracker">Tracker</BackLink>
       <h1 className={`mt-3 ${h1}`}>Stats</h1>
-      <Suspense fallback={<div aria-busy="true" className="mt-6 h-96 rounded-card bg-surface" />}>
+      <Suspense fallback={<div aria-busy="true" className="mt-6 min-h-[50dvh] rounded-card bg-surface" />}>
         <StatsContent />
       </Suspense>
-    </Screen>
+    </AppShell>
   );
 }
 
@@ -59,11 +59,11 @@ async function StatsContent() {
     ["Reads today", n(s.reads_today)],
   ];
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-2">
+    <dl className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2 md:gap-3">
       {rows.map(([label, value, hint]) => (
         <div key={label} className="flex flex-col rounded-card bg-surface p-4">
           <dt className="leading-tight font-bold text-muted">{label}</dt>
-          <dd className="order-first font-display text-[30px] leading-[1.1] font-extrabold tabular-nums">{value}</dd>
+          <dd className="order-first font-display text-h1 leading-[1.1] font-extrabold tabular-nums">{value}</dd>
           {hint && <dd className="mt-1 leading-snug text-muted">{hint}</dd>}
         </div>
       ))}

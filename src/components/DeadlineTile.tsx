@@ -26,7 +26,7 @@ export function DeadlineTile({
       <span aria-hidden={applied || undefined} className="font-display text-2xl leading-none font-extrabold tabular-nums">
         {big}
       </span>
-      <span className="text-base leading-tight font-bold">{small}</span>
+      <span className="text-[1rem] leading-tight font-bold">{small}</span>
     </div>
   );
 }

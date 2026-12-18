@@ -32,7 +32,7 @@ export function StringListEditor({
           <button
             type="button"
             onClick={() => onChange(items.filter((_, j) => j !== i))}
-            className="h-11 self-start px-1 font-bold text-ink underline"
+            className="min-h-11 self-start px-1 font-bold text-ink underline"
           >
             Remove
           </button>
@@ -41,7 +41,7 @@ export function StringListEditor({
       <button
         type="button"
         onClick={() => onChange([...items, ""])}
-        className="h-11 rounded-xl border-[1.5px] border-line bg-card px-4 font-bold text-ink hover:bg-surface"
+        className="min-h-11 rounded-xl border-[1.5px] border-line bg-card px-4 font-bold text-ink hover:bg-surface"
       >
         {addLabel}
       </button>

@@ -39,7 +39,7 @@ export function OnboardingForm({ profile }: { profile: ProfileRow }) {
 
   return (
     <form
-      className="mt-6 flex flex-1 flex-col gap-3"
+      className="mt-6 flex flex-1 flex-col gap-3 lg:mt-0"
       onSubmit={(e) => {
         e.preventDefault();
         submit(false);

@@ -24,16 +24,30 @@
   --color-on-fill: #17253a;     /* text on urgent / check fills: dark in both themes */
   --color-on-done: #2b6e26;     /* text on done-bg fills: dark green in both themes */
 
+  /* Fluid type: body 16→18px, headings grow on larger screens. */
+  --text-base: clamp(1rem, 0.95rem + 0.22vw, 1.125rem);
+  --text-lg: clamp(1.0625rem, 1rem + 0.28vw, 1.1875rem);           /* 17→19px */
+  --text-h2: clamp(1.1875rem, 1.05rem + 0.55vw, 1.5rem);           /* 19→24px section headings */
+  --text-title: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);          /* 22→28px */
+  --text-h3: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);            /* 26→34px */
+  --text-h1: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);             /* 30→44px page titles */
+  --text-hero: clamp(2.625rem, 1.9rem + 3vw, 4.25rem);             /* 42→68px welcome headline */
+  --text-countdown: clamp(3.75rem, 3rem + 2.5vw, 4.75rem);         /* 60→76px detail countdown */
+
   --radius-card: 20px;          /* cards and sheets; controls use rounded-xl (12px), tiles rounded-lg (8px) */
 
   --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", system-ui, sans-serif;
   --font-display: var(--font-nunito), Nunito, system-ui, sans-serif;
 }
 
-/* Dark mode: follows the phone setting; html[data-theme] (Profile switch) overrides it. */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/*
+ * Dark mode. A script in <head> (src/app/layout.tsx) puts "dark" or "light" on <html> before
+ * the first paint, from Profile → Appearance (localStorage "oya:theme") or, for "system",
+ * the phone's setting. Without JavaScript the media query below still follows the phone.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
 
-html[data-theme="dark"] {
+html.dark {
   --color-bg: #101823;
   --color-surface: #1a2533;
   --color-card: #1f2c3c;
@@ -48,7 +62,7 @@ html[data-theme="dark"] {
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) {
+  html:not(.light):not(.dark) {
     --color-bg: #101823;
     --color-surface: #1a2533;
     --color-card: #1f2c3c;
@@ -63,9 +77,17 @@ html[data-theme="dark"] {
   }
 }
 
-html[data-theme="light"] {
+html.light {
   color-scheme: light;
 }
+
+/* Fluid page padding: 16px on phones growing to 48px on large screens. */
+@utility px-page {
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+/* Large screens tall enough for a sticky side column (Detail, Confirm, Edit). */
+@custom-variant tall (@media (min-width: 64rem) and (min-height: 50rem));
 
 @layer base {
   html {
@@ -74,7 +96,8 @@ html[data-theme="light"] {
   }
   body {
     font-family: var(--font-sans);
-    font-size: 16px;
+    font-size: var(--text-base);
+    line-height: 1.5;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -89,6 +112,13 @@ html[data-theme="light"] {
     outline: 3px solid var(--color-accent);
     outline-offset: 2px;
   }
+  /* Readable line length; the layout itself still uses the full width. */
+  p {
+    max-width: 65ch;
+  }
+  p.text-center {
+    margin-inline: auto;
+  }
   ::selection {
     background: var(--color-check);
   }
@@ -100,4 +130,9 @@ html[data-theme="light"] {
     animation: none !important;
     transform: none !important;
   }
+}
+
+/* Full-bleed bands inside a px-page container (e.g. the Confirm header and save bar on phones). */
+@utility bleed-page {
+  margin-inline: calc(-1 * clamp(1rem, 4vw, 3rem));
 }

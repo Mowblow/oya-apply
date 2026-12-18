@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
-import { applyTheme, THEME_KEY, type ThemePref } from "@/lib/theme";
+import { applyTheme, storedTheme, type ThemePref } from "@/lib/theme";
 
-// Keeps this device in step with the theme saved on the profile (e.g. after signing in on a new phone).
+// Seeds a device that has never picked a theme (e.g. signing in on a new phone) with the one
+// saved on the profile. A choice already made on this device always wins: the profile copy
+// can be out of date (a page rendered before the last save), and must never overwrite it.
 export function ThemeSync({ theme }: { theme: ThemePref }) {
   useEffect(() => {
-    let current: string | null = null;
-    try {
-      current = localStorage.getItem(THEME_KEY);
-    } catch {}
-    if ((current ?? "system") !== theme) applyTheme(theme);
+    if (storedTheme() === null && theme !== "system") applyTheme(theme);
   }, [theme]);
   return null;
 }

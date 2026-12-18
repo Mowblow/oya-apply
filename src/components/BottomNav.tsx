@@ -2,18 +2,18 @@ import Link from "next/link";
 import { CheckSquare, ListIcon, PlusIcon } from "./ui/icons";
 
 const tab =
-  "flex h-[52px] w-[80px] flex-col items-center justify-center gap-0.5 text-base font-bold no-underline";
+  "flex min-h-[52px] min-w-[80px] flex-col items-center justify-center gap-0.5 font-bold no-underline";
 
-// Fixed to the bottom of the viewport; content sits in the same 480px column.
-// Pages that use it add bottom padding (pb-28) so nothing hides behind it.
+// Phones only (under 768px): fixed to the bottom of the viewport. Pages that show it add bottom
+// padding (AppShell's bottomNav) so nothing hides behind it. From 768px the Sidebar takes over.
 export function BottomNav({ current }: { current: "tracker" | "applied" }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-surface bg-bg"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-surface bg-bg md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex h-[76px] w-full max-w-[480px] items-center justify-around px-6">
+      <div className="flex w-full items-center justify-around px-page py-2">
         <Link
           href="/tracker"
           aria-current={current === "tracker" ? "page" : undefined}

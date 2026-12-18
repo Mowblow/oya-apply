@@ -68,7 +68,7 @@ export function SignInPanel({ appUrl }: { appUrl: string }) {
     return (
       <div className="flex flex-col gap-3">
         <div role="status" className="rounded-card bg-surface p-4">
-          <p className="font-display text-[22px] leading-tight font-extrabold">Check your email for a sign-in link</p>
+          <p className="font-display text-title leading-tight font-extrabold">Check your email for a sign-in link</p>
           <p className="mt-2 leading-normal text-muted">
             We sent it to <b className="font-bold break-all text-ink">{sentTo}</b>. Open it on this phone. If you can’t see
             it, check Spam.

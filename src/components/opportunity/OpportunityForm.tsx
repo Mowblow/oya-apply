@@ -22,7 +22,7 @@ import { NeedsChecklist } from "./NeedsChecklist";
 import { StringListEditor } from "./StringListEditor";
 
 const smallButton =
-  "h-11 rounded-xl border-[1.5px] border-line bg-card px-4 font-bold text-ink hover:bg-surface disabled:opacity-60";
+  "min-h-11 rounded-xl border-[1.5px] border-line bg-card px-4 py-1 font-bold text-ink hover:bg-surface disabled:opacity-60";
 
 function localDeadlineIso(d: OpportunityDraft) {
   if (!d.deadlineDate) return null;
@@ -42,10 +42,12 @@ function prettyDeadline(d: OpportunityDraft) {
 }
 
 export function OpportunityForm({
+  header,
   initial,
   mode,
   id,
 }: {
+  header: React.ReactNode;
   initial: OpportunityDraft;
   mode: "create" | "edit";
   id?: string;
@@ -129,9 +131,9 @@ export function OpportunityForm({
 
   if (savedToday) {
     return (
-      <div className="flex flex-1 flex-col gap-4 bg-bg px-6 pt-12 pb-8">
-        <h1 className="font-display text-[30px] leading-[1.1] font-extrabold tracking-[-0.4px]">Saved. It closes today.</h1>
-        <p role="alert" className="rounded-xl bg-urgent p-4 text-[17px] leading-normal text-on-fill">
+      <div className="flex flex-1 flex-col gap-4 bg-bg px-page pt-12 pb-8">
+        <h1 className="font-display text-h1 leading-[1.1] font-extrabold tracking-[-0.4px]">Saved. It closes today.</h1>
+        <p role="alert" className="rounded-xl bg-urgent p-4 text-lg leading-normal text-on-fill">
           This one closes today, so there’s no time for reminders. If you want it, apply today.
         </p>
         <Link href={`/opportunities/${savedToday}`} className={`mt-auto ${primaryButton}`}>
@@ -141,398 +143,412 @@ export function OpportunityForm({
     );
   }
 
+  // Phones: one column in this order (order-*), save bar stuck to the bottom. 1024px+: two
+  // columns; left (title, deadline, main buttons) is sticky on screens tall enough to hold it.
+  // The column wrappers are display:contents on phones so the order-* classes apply.
   return (
-    <>
-      <div className="flex flex-col gap-3 p-4">
-        {/* Name, type, organisation */}
-        <section className={`${card} flex flex-col gap-2`}>
-          <label htmlFor="title" className="font-bold">
-            Name
-          </label>
-          <input id="title" value={d.title} onChange={(e) => set("title", e.target.value)} className={field} />
-          <label htmlFor="type" className="mt-2 font-bold">
-            Type
-          </label>
-          <select
-            id="type"
-            value={d.category}
-            onChange={(e) => set("category", e.target.value as OpportunityDraft["category"])}
-            className={field}
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_LABEL[c]}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="org" className="mt-2 font-bold">
-            Organisation
-          </label>
-          <input id="org" value={d.organisation} onChange={(e) => set("organisation", e.target.value)} className={field} />
-        </section>
-
-        {/* Deadline */}
-        <section aria-labelledby="deadline-h" className={`${card} flex flex-col gap-3`}>
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 id="deadline-h" className={h2}>
-              {d.category === "event" ? "Registration deadline" : "Deadline"}
-            </h2>
-            {left && <span className="font-bold">{left.closed ? "Closed" : `${left.phrase} left`}</span>}
-          </div>
-
-          {pretty ? (
-            <p className="font-display text-[26px] leading-[1.15] font-extrabold">
-              {lowConfidence ? <mark className={guessed}>{pretty.date},</mark> : `${pretty.date},`}
-              <br />
-              {lowConfidence ? <mark className={guessed}>{pretty.time}</mark> : pretty.time}
-            </p>
-          ) : (
-            <p className="font-display text-[26px] leading-[1.15] font-extrabold">
-              {lowConfidence ? <mark className={guessed}>No deadline found</mark> : "No deadline"}
-            </p>
-          )}
-
-          {(d.deadlineReason || d.deadlineSourceText) && (
-            <p className="text-base leading-normal text-muted">
-              {d.deadlineReason}
-              {d.deadlineSourceText && <> We read it from “{d.deadlineSourceText}”.</>}
-            </p>
-          )}
-          {pretty?.isToday && (
-            <p className="rounded-xl bg-urgent p-3 leading-normal text-on-fill">
-              This closes today, so we won’t be able to send reminders.
-            </p>
-          )}
-
-          {(changingDeadline || (!pretty && confirmed)) && (
-            <div className="grid grid-cols-2 gap-2">
-              <div className="flex flex-col gap-1">
-                <label htmlFor="ddate" className="font-bold">
-                  Date
-                </label>
-                <input
-                  id="ddate"
-                  type="date"
-                  value={d.deadlineDate ?? ""}
-                  onChange={(e) => editDeadline("deadlineDate", e.target.value)}
-                  className={field}
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="dtime" className="font-bold">
-                  Time
-                </label>
-                <input
-                  id="dtime"
-                  type="time"
-                  value={d.deadlineTime ?? ""}
-                  onChange={(e) => editDeadline("deadlineTime", e.target.value)}
-                  className={field}
-                />
-              </div>
-              <p className="col-span-2 text-muted">{zoneLabel(d.deadlineTimezone)}. No time? We use 11:59pm.</p>
+    <div className="flex flex-1 flex-col gap-3 px-page lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-[clamp(1.5rem,3vw,3rem)] lg:py-8">
+      <div className="contents lg:flex lg:flex-col lg:gap-3 tall:sticky tall:top-8">
+        <div className="order-1 bleed-page flex flex-col bg-bg px-page pt-4 pb-5 lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:pb-2">{header}</div>
+          {/* Deadline */}
+          <section aria-labelledby="deadline-h" className={`${card} order-3 flex flex-col gap-3`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 id="deadline-h" className={h2}>
+                {d.category === "event" ? "Registration deadline" : "Deadline"}
+              </h2>
+              {left && <span className="font-bold">{left.closed ? "Closed" : `${left.phrase} left`}</span>}
             </div>
-          )}
 
-          {!confirmed ? (
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setChangingDeadline(true)} className={smallButton}>
-                {pretty ? "Change it" : "Add a date"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmed(true)}
-                className="h-11 rounded-xl border-[1.5px] border-ink bg-ink font-bold text-bg"
-              >
-                {pretty ? "That’s right" : "There’s no deadline"}
-              </button>
-            </div>
-          ) : (
-            !changingDeadline &&
-            pretty && (
-              <button type="button" onClick={() => setChangingDeadline(true)} className={`self-start ${smallButton}`}>
-                Change it
-              </button>
-            )
-          )}
-
-          {d.otherDates.length > 0 && (
-            <div>
-              <h3 className="font-bold">Other dates</h3>
-              <ul className="mt-1 flex flex-col gap-1">
-                {d.otherDates.map((o, i) => (
-                  <li key={i} className="leading-normal">
-                    {o.label}:{" "}
-                    {o.date && /^\d{4}-\d{2}-\d{2}$/.test(o.date)
-                      ? DateTime.fromISO(o.date).toFormat("ccc d LLL yyyy")
-                      : (o.date ?? o.sourceText)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-
-        {d.category === "event" && (
-          <section aria-labelledby="event-h" className={`${card} flex flex-col gap-3`}>
-            <h2 id="event-h" className={h2}>
-              Event starts
-            </h2>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="flex flex-col gap-1">
-                <label htmlFor="edate" className="font-bold">
-                  Date
-                </label>
-                <input
-                  id="edate"
-                  type="date"
-                  value={d.eventDate ?? ""}
-                  onChange={(e) => set("eventDate", e.target.value || null)}
-                  className={field}
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="etime" className="font-bold">
-                  Time
-                </label>
-                <input
-                  id="etime"
-                  type="time"
-                  value={d.eventTime ?? ""}
-                  onChange={(e) => set("eventTime", e.target.value || null)}
-                  className={field}
-                />
-              </div>
-              <p className="col-span-2 text-muted">{zoneLabel(d.deadlineTimezone)}. No time? We add it as an all-day event.</p>
-            </div>
-          </section>
-        )}
-
-        {/* Can you apply? */}
-        <section aria-labelledby="elig-h" className={`${card} flex flex-col gap-3`}>
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="elig-h" className={h2}>
-              Can you apply?
-            </h2>
-            <button
-              type="button"
-              onClick={() => setEditing((e) => ({ ...e, rules: !e.rules }))}
-              className="h-11 px-2 font-bold text-ink underline"
-            >
-              {editing.rules ? "Done" : "Edit"}
-            </button>
-          </div>
-          {rulesDirty ? (
-            <p className="rounded-xl bg-surface p-3">You changed the rules. Check them again to update the result.</p>
-          ) : (
-            <OverallResult overall={overall} />
-          )}
-          {editing.rules ? (
-            <StringListEditor
-              label="Who can apply"
-              items={d.eligibility.map((e) => e.criterion)}
-              addLabel="Add a rule"
-              onChange={(list) =>
-                setRules(
-                  list.map((criterion, i) => {
-                    const prev = d.eligibility[i];
-                    return prev && prev.criterion === criterion
-                      ? prev
-                      : { criterion, category: prev?.category ?? "other", quote: prev?.quote ?? criterion, result: "unsure", reason: "" };
-                  }),
-                )
-              }
-            />
-          ) : (
-            d.eligibility.length > 0 && <EligibilityList items={d.eligibility} />
-          )}
-          {(rulesDirty || editing.rules) && (
-            <button type="button" onClick={checkAgain} disabled={checking} className={smallButton}>
-              {checking ? "Checking…" : "Check again"}
-            </button>
-          )}
-          {d.eligibility.some((e) => e.result === "unsure") && (
-            <Link href="/profile" className="inline-flex min-h-11 items-center font-bold text-ink hover:text-accent-press">
-              Fill in your profile
-            </Link>
-          )}
-        </section>
-
-        {/* What you need */}
-        <section aria-labelledby="need-h" className={`${card} flex flex-col gap-2`}>
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="need-h" className={h2}>
-              What you need
-            </h2>
-            <button
-              type="button"
-              onClick={() => setEditing((e) => ({ ...e, needs: !e.needs }))}
-              className="h-11 px-2 font-bold text-ink underline"
-            >
-              {editing.needs ? "Done" : "Edit"}
-            </button>
-          </div>
-          {editing.needs ? (
-            <NeedsEditor items={d.whatYouNeed} onChange={(v) => set("whatYouNeed", v)} />
-          ) : (
-            <NeedsChecklist
-              items={d.whatYouNeed}
-              onToggle={(nid) =>
-                set(
-                  "whatYouNeed",
-                  d.whatYouNeed.map((n) => (n.id === nid ? { ...n, done: !n.done } : n)),
-                )
-              }
-            />
-          )}
-        </section>
-
-        {/* How to apply */}
-        <section aria-labelledby="how-h" className={`${card} flex flex-col gap-2`}>
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="how-h" className={h2}>
-              How to apply
-            </h2>
-            <button
-              type="button"
-              onClick={() => setEditing((e) => ({ ...e, steps: !e.steps }))}
-              className="h-11 px-2 font-bold text-ink underline"
-            >
-              {editing.steps ? "Done" : "Edit"}
-            </button>
-          </div>
-          {editing.steps ? (
-            <StringListEditor label="Step" items={d.howToApply} addLabel="Add a step" onChange={(v) => set("howToApply", v)} />
-          ) : d.howToApply.length ? (
-            <ol className="flex list-decimal flex-col gap-2 pl-6 leading-normal">
-              {d.howToApply.map((s, i) => (
-                <li key={i}>{s}</li>
-              ))}
-            </ol>
-          ) : (
-            <p className="text-muted">The post doesn’t list the steps.</p>
-          )}
-        </section>
-
-        {/* What you get */}
-        <section aria-labelledby="get-h" className={`${card} flex flex-col gap-2`}>
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="get-h" className={h2}>
-              What you get
-            </h2>
-            <button
-              type="button"
-              onClick={() => setEditing((e) => ({ ...e, benefits: !e.benefits }))}
-              className="h-11 px-2 font-bold text-ink underline"
-            >
-              {editing.benefits ? "Done" : "Edit"}
-            </button>
-          </div>
-          {editing.benefits ? (
-            <StringListEditor label="Benefit" items={d.benefits} addLabel="Add a benefit" onChange={(v) => set("benefits", v)} />
-          ) : d.benefits.length ? (
-            <ul className="flex flex-col gap-1 leading-normal">
-              {d.benefits.map((b, i) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted">The post doesn’t say.</p>
-          )}
-        </section>
-
-        <section className={`${card} flex flex-col gap-2`}>
-          <label htmlFor="applylink" className="font-bold">
-            Application link
-          </label>
-          <input
-            id="applylink"
-            type="url"
-            inputMode="url"
-            value={d.applicationUrl}
-            onChange={(e) => set("applicationUrl", e.target.value)}
-            className={field}
-          />
-          <FullPost text={d.rawInput} sourceType={d.sourceType} />
-        </section>
-
-        {mode === "edit" && (
-          <section className={`${card} flex flex-col gap-2`}>
-            {confirmDelete ? (
-              <>
-                <p className="font-bold">Delete this opportunity? Its reminders stop too.</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => setConfirmDelete(false)} className={smallButton}>
-                    Keep it
-                  </button>
-                  <button
-                    type="button"
-                    onClick={remove}
-                    disabled={saving}
-                    className="h-11 rounded-xl border-[1.5px] border-ink bg-ink font-bold text-bg"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </>
+            {pretty ? (
+              <p className="font-display text-h3 leading-[1.15] font-extrabold">
+                {lowConfidence ? <mark className={guessed}>{pretty.date},</mark> : `${pretty.date},`}
+                <br />
+                {lowConfidence ? <mark className={guessed}>{pretty.time}</mark> : pretty.time}
+              </p>
             ) : (
-              <button type="button" onClick={() => setConfirmDelete(true)} className={`${quietButton} text-ink`}>
-                Delete this opportunity
-              </button>
+              <p className="font-display text-h3 leading-[1.15] font-extrabold">
+                {lowConfidence ? <mark className={guessed}>No deadline found</mark> : "No deadline"}
+              </p>
+            )}
+
+            {(d.deadlineReason || d.deadlineSourceText) && (
+              <p className="text-base leading-normal text-muted">
+                {d.deadlineReason}
+                {d.deadlineSourceText && <> We read it from “{d.deadlineSourceText}”.</>}
+              </p>
+            )}
+            {pretty?.isToday && (
+              <p className="rounded-xl bg-urgent p-3 leading-normal text-on-fill">
+                This closes today, so we won’t be able to send reminders.
+              </p>
+            )}
+
+            {(changingDeadline || (!pretty && confirmed)) && (
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="ddate" className="font-bold">
+                    Date
+                  </label>
+                  <input
+                    id="ddate"
+                    type="date"
+                    value={d.deadlineDate ?? ""}
+                    onChange={(e) => editDeadline("deadlineDate", e.target.value)}
+                    className={field}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="dtime" className="font-bold">
+                    Time
+                  </label>
+                  <input
+                    id="dtime"
+                    type="time"
+                    value={d.deadlineTime ?? ""}
+                    onChange={(e) => editDeadline("deadlineTime", e.target.value)}
+                    className={field}
+                  />
+                </div>
+                <p className="col-span-2 text-muted">{zoneLabel(d.deadlineTimezone)}. No time? We use 11:59pm.</p>
+              </div>
+            )}
+
+            {!confirmed ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setChangingDeadline(true)} className={smallButton}>
+                  {pretty ? "Change it" : "Add a date"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmed(true)}
+                  className="min-h-11 rounded-xl border-[1.5px] border-ink bg-ink px-4 py-1 font-bold text-bg"
+                >
+                  {pretty ? "That’s right" : "There’s no deadline"}
+                </button>
+              </div>
+            ) : (
+              !changingDeadline &&
+              pretty && (
+                <button type="button" onClick={() => setChangingDeadline(true)} className={`self-start ${smallButton}`}>
+                  Change it
+                </button>
+              )
+            )}
+
+            {d.otherDates.length > 0 && (
+              <div>
+                <h3 className="font-bold">Other dates</h3>
+                <ul className="mt-1 flex flex-col gap-1">
+                  {d.otherDates.map((o, i) => (
+                    <li key={i} className="leading-normal">
+                      {o.label}:{" "}
+                      {o.date && /^\d{4}-\d{2}-\d{2}$/.test(o.date)
+                        ? DateTime.fromISO(o.date).toFormat("ccc d LLL yyyy")
+                        : (o.date ?? o.sourceText)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </section>
-        )}
+
+        {/* Save bar */}
+        <div className="sticky bottom-0 order-last bleed-page mt-auto flex flex-col gap-2 border-t border-surface bg-bg px-page pt-4 pb-6 lg:static lg:mx-0 lg:mt-3 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0">
+          {error && (
+            <p role="alert" className="rounded-xl bg-surface p-3 font-bold">
+              {error}
+            </p>
+          )}
+          {askSaveAnyway ? (
+            <div role="alertdialog" aria-labelledby="anyway-h" className="flex flex-col gap-2">
+              <p id="anyway-h" className="font-display text-h2 font-extrabold">
+                Save anyway?
+              </p>
+              <p className="leading-normal">
+                {OVERALL_LABEL.not_qualify}:{" "}
+                {d.eligibility
+                  .filter((e) => e.result === "does_not_meet")
+                  .map((e) => e.criterion)
+                  .join("; ")}
+                .
+              </p>
+              <button type="button" onClick={() => save(true)} disabled={saving} className={primaryButton}>
+                {saving ? "Saving…" : "Save anyway"}
+              </button>
+              <button type="button" onClick={() => setAskSaveAnyway(false)} className={quietButton}>
+                Go back
+              </button>
+            </div>
+          ) : (
+            <>
+              {!confirmed && <p className="text-center text-muted">Check the deadline above first.</p>}
+              <button
+                type="button"
+                onClick={() => save()}
+                disabled={!confirmed || saving}
+                className={`${primaryButton} disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`}
+              >
+                {saving ? "Saving…" : mode === "create" ? "Save and remind me" : "Save changes"}
+              </button>
+              <Link
+                href={mode === "create" ? "/tracker" : `/opportunities/${id}`}
+                onClick={() => mode === "create" && sessionStorage.removeItem(DRAFT_KEY)}
+                className={quietButton}
+              >
+                {mode === "create" ? "Don’t save" : "Cancel"}
+              </Link>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Save bar */}
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-bg px-4 pt-4 pb-6 border-t border-surface">
-        {error && (
-          <p role="alert" className="rounded-xl bg-surface p-3 font-bold">
-            {error}
-          </p>
-        )}
-        {askSaveAnyway ? (
-          <div role="alertdialog" aria-labelledby="anyway-h" className="flex flex-col gap-2">
-            <p id="anyway-h" className="font-display text-[19px] font-extrabold">
-              Save anyway?
-            </p>
-            <p className="leading-normal">
-              {OVERALL_LABEL.not_qualify}:{" "}
-              {d.eligibility
-                .filter((e) => e.result === "does_not_meet")
-                .map((e) => e.criterion)
-                .join("; ")}
-              .
-            </p>
-            <button type="button" onClick={() => save(true)} disabled={saving} className={primaryButton}>
-              {saving ? "Saving…" : "Save anyway"}
-            </button>
-            <button type="button" onClick={() => setAskSaveAnyway(false)} className={quietButton}>
-              Go back
-            </button>
-          </div>
-        ) : (
-          <>
-            {!confirmed && <p className="text-center text-muted">Check the deadline above first.</p>}
-            <button
-              type="button"
-              onClick={() => save()}
-              disabled={!confirmed || saving}
-              className={`${primaryButton} disabled:cursor-not-allowed disabled:bg-line disabled:text-muted`}
+      <div className="contents lg:flex lg:flex-col lg:gap-3">
+          {/* Name, type, organisation */}
+          <section className={`${card} order-2 flex flex-col gap-2`}>
+            <label htmlFor="title" className="font-bold">
+              Name
+            </label>
+            {/* Grows to show a long name in full; still one line of text (Enter and line breaks are dropped). */}
+            <textarea
+              id="title"
+              rows={1}
+              value={d.title}
+              onChange={(e) => set("title", e.target.value.replace(/\s*\n\s*/g, " "))}
+              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+              className={`${field} field-sizing-content resize-none py-3 leading-snug`}
+            />
+            <label htmlFor="type" className="mt-2 font-bold">
+              Type
+            </label>
+            <select
+              id="type"
+              value={d.category}
+              onChange={(e) => set("category", e.target.value as OpportunityDraft["category"])}
+              className={field}
             >
-              {saving ? "Saving…" : mode === "create" ? "Save and remind me" : "Save changes"}
-            </button>
-            <Link
-              href={mode === "create" ? "/tracker" : `/opportunities/${id}`}
-              onClick={() => mode === "create" && sessionStorage.removeItem(DRAFT_KEY)}
-              className={quietButton}
-            >
-              {mode === "create" ? "Don’t save" : "Cancel"}
-            </Link>
-          </>
-        )}
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {CATEGORY_LABEL[c]}
+                </option>
+              ))}
+            </select>
+            <label htmlFor="org" className="mt-2 font-bold">
+              Organisation
+            </label>
+            <input id="org" value={d.organisation} onChange={(e) => set("organisation", e.target.value)} className={field} />
+          </section>
+
+          {d.category === "event" && (
+            <section aria-labelledby="event-h" className={`${card} order-4 flex flex-col gap-3`}>
+              <h2 id="event-h" className={h2}>
+                Event starts
+              </h2>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="edate" className="font-bold">
+                    Date
+                  </label>
+                  <input
+                    id="edate"
+                    type="date"
+                    value={d.eventDate ?? ""}
+                    onChange={(e) => set("eventDate", e.target.value || null)}
+                    className={field}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="etime" className="font-bold">
+                    Time
+                  </label>
+                  <input
+                    id="etime"
+                    type="time"
+                    value={d.eventTime ?? ""}
+                    onChange={(e) => set("eventTime", e.target.value || null)}
+                    className={field}
+                  />
+                </div>
+                <p className="col-span-2 text-muted">{zoneLabel(d.deadlineTimezone)}. No time? We add it as an all-day event.</p>
+              </div>
+            </section>
+          )}
+
+          {/* Can you apply? */}
+          <section aria-labelledby="elig-h" className={`${card} order-5 flex flex-col gap-3`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="elig-h" className={h2}>
+                Can you apply?
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditing((e) => ({ ...e, rules: !e.rules }))}
+                className="min-h-11 px-2 font-bold text-ink underline"
+              >
+                {editing.rules ? "Done" : "Edit"}
+              </button>
+            </div>
+            {rulesDirty ? (
+              <p className="rounded-xl bg-surface p-3">You changed the rules. Check them again to update the result.</p>
+            ) : (
+              <OverallResult overall={overall} />
+            )}
+            {editing.rules ? (
+              <StringListEditor
+                label="Who can apply"
+                items={d.eligibility.map((e) => e.criterion)}
+                addLabel="Add a rule"
+                onChange={(list) =>
+                  setRules(
+                    list.map((criterion, i) => {
+                      const prev = d.eligibility[i];
+                      return prev && prev.criterion === criterion
+                        ? prev
+                        : { criterion, category: prev?.category ?? "other", quote: prev?.quote ?? criterion, result: "unsure", reason: "" };
+                    }),
+                  )
+                }
+              />
+            ) : (
+              d.eligibility.length > 0 && <EligibilityList items={d.eligibility} />
+            )}
+            {(rulesDirty || editing.rules) && (
+              <button type="button" onClick={checkAgain} disabled={checking} className={smallButton}>
+                {checking ? "Checking…" : "Check again"}
+              </button>
+            )}
+            {d.eligibility.some((e) => e.result === "unsure") && (
+              <Link href="/profile" className="inline-flex min-h-11 items-center font-bold text-ink hover:text-accent-press">
+                Fill in your profile
+              </Link>
+            )}
+          </section>
+
+          {/* What you need */}
+          <section aria-labelledby="need-h" className={`${card} order-6 flex flex-col gap-2`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="need-h" className={h2}>
+                What you need
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditing((e) => ({ ...e, needs: !e.needs }))}
+                className="min-h-11 px-2 font-bold text-ink underline"
+              >
+                {editing.needs ? "Done" : "Edit"}
+              </button>
+            </div>
+            {editing.needs ? (
+              <NeedsEditor items={d.whatYouNeed} onChange={(v) => set("whatYouNeed", v)} />
+            ) : (
+              <NeedsChecklist
+                items={d.whatYouNeed}
+                onToggle={(nid) =>
+                  set(
+                    "whatYouNeed",
+                    d.whatYouNeed.map((n) => (n.id === nid ? { ...n, done: !n.done } : n)),
+                  )
+                }
+              />
+            )}
+          </section>
+
+          {/* How to apply */}
+          <section aria-labelledby="how-h" className={`${card} order-7 flex flex-col gap-2`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="how-h" className={h2}>
+                How to apply
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditing((e) => ({ ...e, steps: !e.steps }))}
+                className="min-h-11 px-2 font-bold text-ink underline"
+              >
+                {editing.steps ? "Done" : "Edit"}
+              </button>
+            </div>
+            {editing.steps ? (
+              <StringListEditor label="Step" items={d.howToApply} addLabel="Add a step" onChange={(v) => set("howToApply", v)} />
+            ) : d.howToApply.length ? (
+              <ol className="flex list-decimal flex-col gap-2 pl-6 leading-normal">
+                {d.howToApply.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-muted">The post doesn’t list the steps.</p>
+            )}
+          </section>
+
+          {/* What you get */}
+          <section aria-labelledby="get-h" className={`${card} order-8 flex flex-col gap-2`}>
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="get-h" className={h2}>
+                What you get
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditing((e) => ({ ...e, benefits: !e.benefits }))}
+                className="min-h-11 px-2 font-bold text-ink underline"
+              >
+                {editing.benefits ? "Done" : "Edit"}
+              </button>
+            </div>
+            {editing.benefits ? (
+              <StringListEditor label="Benefit" items={d.benefits} addLabel="Add a benefit" onChange={(v) => set("benefits", v)} />
+            ) : d.benefits.length ? (
+              <ul className="flex flex-col gap-1 leading-normal">
+                {d.benefits.map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted">The post doesn’t say.</p>
+            )}
+          </section>
+
+          <section className={`${card} order-9 flex flex-col gap-2`}>
+            <label htmlFor="applylink" className="font-bold">
+              Application link
+            </label>
+            <input
+              id="applylink"
+              type="url"
+              inputMode="url"
+              value={d.applicationUrl}
+              onChange={(e) => set("applicationUrl", e.target.value)}
+              className={field}
+            />
+            <FullPost text={d.rawInput} sourceType={d.sourceType} />
+          </section>
+
+          {mode === "edit" && (
+            <section className={`${card} order-10 flex flex-col gap-2`}>
+              {confirmDelete ? (
+                <>
+                  <p className="font-bold">Delete this opportunity? Its reminders stop too.</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => setConfirmDelete(false)} className={smallButton}>
+                      Keep it
+                    </button>
+                    <button
+                      type="button"
+                      onClick={remove}
+                      disabled={saving}
+                      className="min-h-11 rounded-xl border-[1.5px] border-ink bg-ink px-4 py-1 font-bold text-bg"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <button type="button" onClick={() => setConfirmDelete(true)} className={`${quietButton} text-ink`}>
+                  Delete this opportunity
+                </button>
+              )}
+            </section>
+          )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -559,7 +575,7 @@ function NeedsEditor({ items, onChange }: { items: NeedItem[]; onChange: (v: Nee
           <button
             type="button"
             onClick={() => onChange(items.filter((_, j) => j !== i))}
-            className="h-11 self-start px-1 font-bold text-ink underline"
+            className="min-h-11 self-start px-1 font-bold text-ink underline"
           >
             Remove
           </button>

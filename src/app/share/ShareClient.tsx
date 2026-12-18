@@ -38,7 +38,7 @@ export function ShareClient() {
   if (queued) return <ReadQueued message={queued} />;
   if (!error) return <ReadingPost step={step} withPage={isLink} />;
   return (
-    <div className="flex flex-1 flex-col justify-center gap-3 px-4">
+    <div className="flex flex-1 flex-col justify-center gap-3">
       <h1 className={h1}>We couldn’t read that</h1>
       <p className="leading-normal text-muted">{error}</p>
       <Link href="/add" className={`mt-6 ${primaryButton}`}>

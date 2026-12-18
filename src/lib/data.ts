@@ -1,11 +1,15 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { OpportunityRow, ProfileRow } from "@/lib/types";
 
 /** Signed-in user's client and profile for server components; redirects to Welcome if signed out. */
 export async function getSession(opts: { allowNotOnboarded?: boolean } = {}) {
+  // Request-time only: Supabase's auth reads the clock (Date.now), which Next 16 doesn't
+  // allow while prerendering or runtime-prefetching.
+  await connection();
   const db = await createClient();
   const {
     data: { user },

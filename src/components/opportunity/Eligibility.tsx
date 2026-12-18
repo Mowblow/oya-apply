@@ -21,7 +21,7 @@ export function OverallResult({ overall }: { overall: Overall }) {
         {o.mark}
       </span>
       <div>
-        <div className="text-[17px] font-bold">{OVERALL_LABEL[overall]}</div>
+        <div className="text-lg font-bold">{OVERALL_LABEL[overall]}</div>
         <div>{o.note}</div>
       </div>
     </div>
